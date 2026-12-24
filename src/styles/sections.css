@@ -61,7 +61,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted-dim);
@@ -94,8 +94,8 @@
   padding: 7px 12px;
   border: 1px solid var(--line-strong);
   border-radius: 2px;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
+  font-size: 0.74rem;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--white);
   background: rgba(255, 255, 255, 0.03);
@@ -116,8 +116,8 @@
   padding: 4px 10px;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
-  font-size: 0.72rem;
-  letter-spacing: 0.03em;
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
   color: var(--muted);
 }
 

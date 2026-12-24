@@ -201,7 +201,10 @@ function Room({ on, onToggle, still }: { on: boolean; onToggle: () => void; stil
         decay={2}
         castShadow
         shadow-mapSize={[512, 512]}
-        shadow-bias={-0.0012}
+        shadow-camera-near={0.1}
+        shadow-camera-far={12}
+        shadow-bias={-0.0015}
+        shadow-normalBias={0.02}
       />
       {glow ? (
         <sprite position={[0, 2.16, -0.85]} scale={[2.6, 2.6, 1]}>
