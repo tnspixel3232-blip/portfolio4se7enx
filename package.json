@@ -1,9 +1,9 @@
 {
-  "name": "engineering-world",
+  "name": "ab40d-portfolio",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "THE ENGINEERING WORLD — interactive 3D portfolio of Abdelkhalek Mammeri (AB40D)",
+  "description": "AB40D \u2014 the personal site of Abdelkhalek Mammeri: four projects and one interactive light.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

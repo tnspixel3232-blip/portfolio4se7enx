@@ -46,6 +46,10 @@
   gap: 10px;
 }
 
+.project__thumbs:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
 .project__body {
   display: flex;
   flex-direction: column;

@@ -88,7 +88,7 @@ function Room({ on, onToggle, still }: { on: boolean; onToggle: () => void; stil
     if (bulb.current) bulb.current.emissiveIntensity = k * 3.4;
     if (inner.current) inner.current.emissiveIntensity = k * 2.2;
     if (pool.current) pool.current.opacity = k * 0.7;
-    if (halo.current) halo.current.opacity = k * 0.9;
+    if (halo.current) halo.current.opacity = k * 0.6;
     if (rocker.current) {
       rocker.current.rotation.x = THREE.MathUtils.damp(rocker.current.rotation.x, on ? 0.2 : -0.2, 12, step);
     }
@@ -205,7 +205,17 @@ function Room({ on, onToggle, still }: { on: boolean; onToggle: () => void; stil
       />
       {glow ? (
         <sprite position={[0, 2.16, -0.85]} scale={[2.6, 2.6, 1]}>
-          <spriteMaterial ref={halo} map={glow} color="#ffd79a" transparent opacity={0} depthWrite={false} />
+          <spriteMaterial
+            ref={halo}
+            map={glow}
+            color="#ffd79a"
+            transparent
+            opacity={0}
+            depthWrite={false}
+            depthTest={false}
+            blending={THREE.AdditiveBlending}
+            toneMapped={false}
+          />
         </sprite>
       ) : null}
 

@@ -350,6 +350,9 @@
 }
 
 .hero__visual {
+  width: 100%;
+  max-width: 460px;
+  justify-self: end;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1050,6 +1053,7 @@
 
   .hero__visual {
     max-width: 520px;
+    justify-self: start;
   }
 
   .light__grid {
