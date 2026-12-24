@@ -1,11 +1,11 @@
 {
-  "name": "Abdelkhalek Mammeri \u2014 The Engineering World",
+  "name": "Abdelkhalek Mammeri — AB40D",
   "short_name": "AB40D",
-  "description": "An interactive engineering exhibition: smart buildings, embedded systems, IoT, digital twins and human\u2013computer interaction.",
+  "description": "Electronics and embedded-systems student in Algeria. Intelligent buildings, IoT, automation and human interaction.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#08090b",
-  "theme_color": "#08090b",
+  "background_color": "#080808",
+  "theme_color": "#080808",
   "icons": [
     {
       "src": "/icon-192.png",

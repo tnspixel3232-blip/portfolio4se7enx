@@ -1,53 +1,44 @@
 /* ==========================================================================
-   THE ENGINEERING WORLD — foundations
-   Monochrome design system: ink, paper, grey, hairline.
+   AB40D — foundations
+   Black and white. One exception: the light the building itself emits.
    ========================================================================== */
 
 :root {
-  --ink: #08090b;
-  --ink-2: #111318;
-  --ink-3: #171a21;
-  --paper: #f5f5f5;
-  --paper-dim: #d6d7dd;
-  --grey: #a1a1aa;
-  --grey-dim: #8b8c96;
-  --metal: #9fa1ad;
-  --line: #292c33;
-  --line-soft: #1b1e25;
-  --line-strong: #3a3e48;
+  --black: #080808;
+  --black-2: #101010;
+  --black-3: #161616;
+  --white: #ffffff;
+  --fog: #f2f2f2;
 
-  /* Accents — used for action, selection and system state, never as decoration. */
-  --gold: #e8b65a;
-  --gold-bright: #f4ce8a;
-  --gold-deep: #c08f36;
-  --gold-soft: rgba(232, 182, 90, 0.12);
-  --blue: #6b8cff;
-  --blue-soft: rgba(107, 140, 255, 0.12);
-  --green: #5ecf9d;
-  --green-soft: rgba(94, 207, 157, 0.12);
+  /* Neutrals only — borders, surfaces and muted copy. */
+  --muted: #a3a3a3;
+  --muted-dim: #7d7d7d;
+  --line: #262626;
+  --line-soft: #1a1a1a;
+  --line-strong: #3a3a3a;
 
-  --font-display: 'Space Grotesk Variable', 'Space Grotesk', 'DM Sans Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* The one warm colour on the site: light emitted by the building. */
+  --lamp: #ffd79a;
+  --lamp-deep: #ffbf63;
+
+  --font-display: 'Changa One', 'DM Sans Variable', 'DM Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-sans: 'DM Sans Variable', 'DM Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --t-display: clamp(2.9rem, 8.4vw, 8.4rem);
-  --t-h1: clamp(2rem, 4.8vw, 4.4rem);
-  --t-h2: clamp(1.55rem, 2.9vw, 2.9rem);
-  --t-h3: clamp(1.18rem, 1.9vw, 1.7rem);
-  --t-lead: clamp(1.02rem, 1.18vw, 1.3rem);
-  --t-body: clamp(0.94rem, 0.88rem + 0.16vw, 1.06rem);
-  --t-small: 0.82rem;
-  --t-label: 0.688rem;
-  --t-micro: 0.625rem;
+  --t-display: clamp(2.7rem, 7.2vw, 6rem);
+  --t-h1: clamp(2rem, 4.4vw, 3.5rem);
+  --t-h2: clamp(1.55rem, 2.6vw, 2.15rem);
+  --t-h3: clamp(1.15rem, 1.7vw, 1.4rem);
+  --t-lead: clamp(1.04rem, 1.15vw, 1.22rem);
+  --t-body: clamp(1rem, 0.96rem + 0.16vw, 1.09rem);
+  --t-small: 0.9rem;
+  --t-label: 0.78rem;
 
-  --pad: clamp(18px, 4.4vw, 76px);
-  --maxw: 1600px;
-  --rail: clamp(44px, 3.6vw, 64px);
-  --header-h: 62px;
+  --pad: clamp(20px, 4.4vw, 64px);
+  --maxw: 1220px;
+  --header-h: 72px;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur: 0.6s;
+  --dur: 0.5s;
 }
 
 *,
@@ -65,16 +56,16 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--ink);
+  background: var(--black);
 }
 
 body {
-  color: var(--paper);
+  color: var(--white);
   font-family: var(--font-sans);
   font-size: var(--t-body);
-  line-height: 1.62;
+  line-height: 1.65;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -90,8 +81,8 @@ h3,
 h4 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   line-height: 0.98;
   text-wrap: balance;
 }
@@ -132,108 +123,17 @@ canvas {
 }
 
 ::selection {
-  background: var(--gold);
-  color: #14100a;
+  background: var(--white);
+  color: var(--black);
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--white);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
-/* ---------- film grain + vignette ---------- */
-
-.grain {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  pointer-events: none;
-  background-image: url('/noise.png');
-  background-size: 120px 120px;
-  opacity: 0.5;
-  mix-blend-mode: overlay;
-}
-
-.grain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
-  mix-blend-mode: multiply;
-}
-
-/* ---------- type utilities ---------- */
-
-.mono {
-  font-family: var(--font-mono);
-  font-size: var(--t-label);
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-  font-weight: 400;
-  color: var(--grey);
-}
-
-.mono--bright {
-  color: var(--paper-dim);
-}
-
-.micro {
-  font-family: var(--font-mono);
-  font-size: var(--t-micro);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--grey-dim);
-}
-
-.display {
-  font-size: var(--t-display);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 0.86;
-  text-transform: uppercase;
-}
-
-.h1 {
-  font-size: var(--t-h1);
-  text-transform: uppercase;
-  letter-spacing: -0.04em;
-}
-
-.h2 {
-  font-size: var(--t-h2);
-  letter-spacing: -0.035em;
-}
-
-.h3 {
-  font-size: var(--t-h3);
-  letter-spacing: -0.02em;
-}
-
-.lead {
-  font-size: var(--t-lead);
-  line-height: 1.5;
-  color: var(--paper-dim);
-  letter-spacing: -0.012em;
-}
-
-.body {
-  font-size: var(--t-body);
-  color: var(--grey);
-  line-height: 1.7;
-}
-
-.body strong {
-  color: var(--paper-dim);
-  font-weight: 500;
-}
-
-.small {
-  font-size: var(--t-small);
-  color: var(--grey);
-}
-
-/* ---------- layout ---------- */
+/* ---------- utilities ---------- */
 
 .shell {
   width: 100%;
@@ -244,131 +144,79 @@ canvas {
 
 .section {
   position: relative;
-  padding-block: clamp(88px, 12vw, 190px);
+  padding-block: clamp(72px, 9vw, 130px);
   border-top: 1px solid var(--line-soft);
 }
 
-/* A single warm hairline marks each new chapter without decorating the page. */
-.section::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    rgba(232, 182, 90, 0) 8%,
-    rgba(232, 182, 90, 0.22) 32%,
-    rgba(232, 182, 90, 0.06) 58%,
-    rgba(232, 182, 90, 0) 92%
-  );
-  pointer-events: none;
-}
-
-.section--flush {
-  padding-block: 0;
-}
-
-.section-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  gap: clamp(24px, 5vw, 90px);
-  align-items: end;
-  margin-bottom: clamp(40px, 6vw, 84px);
-}
-
-@media (max-width: 900px) {
-  .section-head {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: 20px;
-  }
-}
-
-.section-head__index {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
-}
-
-.section-head__index .rule {
-  width: clamp(30px, 6vw, 90px);
-  height: 1px;
-  background: linear-gradient(90deg, var(--gold), rgba(232, 182, 90, 0));
-}
-
-.section-head__title {
-  font-size: var(--t-h1);
-  text-transform: uppercase;
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 0.92;
-  max-width: 16ch;
-}
-
-.section-head__title em {
-  font-style: normal;
-  color: var(--grey);
-}
-
-.section-head__aside {
-  max-width: 46ch;
+.section__head {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-bottom: 6px;
+  gap: 16px;
+  max-width: 60ch;
+  margin-bottom: clamp(36px, 5vw, 64px);
 }
 
-.hr {
+.section__index {
+  font-size: var(--t-label);
+  letter-spacing: 0.14em;
+  color: var(--muted-dim);
+  text-transform: uppercase;
+}
+
+.section__title {
+  font-size: var(--t-h1);
+  text-transform: uppercase;
+}
+
+.section__lead {
+  font-size: var(--t-lead);
+  color: var(--muted);
+  max-width: 56ch;
+  line-height: 1.6;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-size: var(--t-display);
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 24px;
   height: 1px;
-  width: 100%;
-  background: var(--line);
-  border: 0;
-  margin: 0;
+  background: var(--line-strong);
 }
 
-.hr--soft {
-  background: var(--line-soft);
+.body {
+  color: var(--muted);
+  font-size: var(--t-body);
+  line-height: 1.7;
 }
 
-/* vertical rules to give the page an architectural grid */
-.gridlines {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  max-width: var(--maxw);
-  margin-inline: auto;
-  padding-inline: var(--pad);
-  z-index: 0;
+.muted {
+  color: var(--muted);
 }
 
-.gridlines span {
-  border-left: 1px solid rgba(255, 255, 255, 0.028);
+.small {
+  font-size: var(--t-small);
+  color: var(--muted);
 }
-
-.gridlines span:last-child {
-  border-right: 1px solid rgba(255, 255, 255, 0.028);
-}
-
-@media (max-width: 700px) {
-  .gridlines {
-    display: none;
-  }
-}
-
-section[id],
-article[id] {
-  scroll-margin-top: 76px;
-}
-
-/* ---------- accessibility helpers ---------- */
 
 .visually-hidden {
-  position: absolute;
+  position: absolute !important;
   width: 1px;
   height: 1px;
   padding: 0;
@@ -381,33 +229,30 @@ article[id] {
 
 .skip-link {
   position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 200;
-  padding: 10px 16px;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: var(--t-label);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  transform: translateY(-200%);
-  transition: transform 0.2s var(--ease);
+  top: -100px;
+  left: 16px;
+  z-index: 300;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--black);
+  font-weight: 600;
+  transition: top 0.25s var(--ease);
 }
 
 .skip-link:focus-visible {
-  transform: translateY(0);
+  top: 16px;
 }
 
-/* ---------- reveal ---------- */
+/* ---------- reveals ---------- */
 
 [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translateY(18px);
   transition:
-    opacity 0.9s var(--ease),
-    transform 0.9s var(--ease);
-  transition-delay: var(--reveal-delay, 0ms);
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease);
+  will-change: opacity, transform;
 }
 
 [data-reveal].is-in {
@@ -421,26 +266,10 @@ html[data-motion='reduced'] [data-reveal] {
   transition: none;
 }
 
-html[data-motion='reduced'] .grain {
-  opacity: 0.3;
-}
+/* ---------- media queries ---------- */
 
-/* ---------- scrollbar ---------- */
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--ink);
-}
-
-::-webkit-scrollbar-thumb {
-  background: #2a2a2a;
-  border: 3px solid var(--ink);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #3d3d3a;
+@media (max-width: 900px) {
+  :root {
+    --header-h: 64px;
+  }
 }

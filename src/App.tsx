@@ -3,18 +3,15 @@ import Lenis from 'lenis';
 import { MotionProvider, useMotion } from './lib/motion';
 import { registerLenis } from './lib/scroll';
 import { LightboxProvider } from './components/Lightbox';
-import { GuideProvider } from './components/GuideProvider';
 import Header from './components/Header';
-import Rails from './components/Rails';
 import Hero from './components/Hero';
-import BuildingSection from './components/BuildingSection';
-import Works from './components/Works';
-import SignalPath from './components/SignalPath';
+import Projects from './components/Projects';
 import Recognition from './components/Recognition';
-import Trajectory from './components/Trajectory';
+import LightSection from './components/LightSection';
 import About from './components/About';
 import Contact from './components/Contact';
-import NodeCompanion from './components/NodeCompanion';
+import Footer from './components/Footer';
+import Node from './components/Node';
 
 function SmoothScroll() {
   const { reduced } = useMotion();
@@ -22,12 +19,11 @@ function SmoothScroll() {
   useEffect(() => {
     if (reduced) return;
     if (typeof window === 'undefined') return;
-    // Respect the system preference before creating anything.
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.05,
       smoothWheel: true,
-      touchMultiplier: 1.4,
+      touchMultiplier: 1.3,
       wheelMultiplier: 0.95,
     });
     registerLenis(lenis);
@@ -52,26 +48,21 @@ export default function App() {
   return (
     <MotionProvider>
       <LightboxProvider>
-        <GuideProvider>
-          <a className="skip-link" href="#main">
-            Skip to engineering content
-          </a>
-          <div className="grain" aria-hidden="true" />
-          <SmoothScroll />
-          <Header />
-          <Rails />
-          <main id="main">
-            <Hero />
-            <BuildingSection />
-            <Works />
-            <SignalPath />
-            <Recognition />
-            <Trajectory />
-            <About />
-            <Contact />
-          </main>
-          <NodeCompanion />
-        </GuideProvider>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <SmoothScroll />
+        <Header />
+        <main id="main">
+          <Hero />
+          <Projects />
+          <Recognition />
+          <LightSection />
+          <About />
+          <Contact />
+        </main>
+        <Footer />
+        <Node />
       </LightboxProvider>
     </MotionProvider>
   );

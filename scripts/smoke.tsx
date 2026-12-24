@@ -1,14 +1,13 @@
 /**
  * Render smoke test.
  *
- * Runs the whole application inside jsdom with WebGL disabled, so every 3D
- * scene takes its documented static fallback path. Catches runtime errors in
- * the React tree, missing assets references and broken interactions without
- * needing a GPU or a browser binary.
+ * Runs the whole site inside jsdom with WebGL disabled, so both scenes take
+ * their static fallback path. It checks the content, the light interaction,
+ * the gallery, NODE and the structural/a11y basics — no GPU, no browser.
  *
- *   npx tsx scripts/smoke.tsx
+ *   npm run smoke
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import * as React from 'react';
@@ -87,7 +86,6 @@ Object.assign(globalThis, { Window: window.Window, HTMLCanvasElement: window.HTM
 Object.defineProperty(globalThis, 'navigator', { value: window.navigator, configurable: true });
 Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true });
 Object.defineProperty(window, 'innerHeight', { value: 900, configurable: true });
-
 window.matchMedia = matchMedia as unknown as typeof window.matchMedia;
 window.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver;
 window.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
@@ -104,11 +102,22 @@ window.HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLC
 setTimeout(() => {
   console.error('SMOKE TIMEOUT');
   process.exit(2);
-}, 15000).unref?.();
+}, 20000).unref?.();
 
 const failures: string[] = [];
 const check = (label: string, condition: boolean) => {
   if (!condition) failures.push(label);
+};
+const click = async (element: Element | null) => {
+  if (!element) return;
+  await act(async () => {
+    element.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  });
+};
+const wait = async (ms: number) => {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+  });
 };
 
 const { default: App } = await import('../src/App');
@@ -121,197 +130,182 @@ const root = createRoot(container);
 await act(async () => {
   root.render(<App />);
 });
-// allow lazy scene imports and effects to settle
-await act(async () => {
-  await new Promise((resolve) => setTimeout(resolve, 400));
-});
+await wait(500);
 
-console.log('· rendered');
-const text = window.document.body.textContent ?? '';
-const html = window.document.body.innerHTML;
+const doc = window.document;
+const text = doc.body.textContent ?? '';
 
+// ---------- content ----------
 const required = [
-  'The Engineering World',
-  'I build intelligent systems that connect people',
-  'Five levels',
+  'Abdelkhalek',
+  'Mammeri',
+  'Building ideas into connected systems',
+  'Electronics and embedded-systems student',
+  'Algeria',
   'SE7ENX',
   'AUREL HOUSE',
-  'NEXORA',
   'NEUROHAND',
-  'HAND-SIGN RECOGNITION',
-  'IoT MQTT COMMAND SYSTEM',
-  'THIRDUNI SPOTLIGHT',
-  'First Place',
-  'Centre Universitaire Nour Bachir',
-  'CFPA Chetit Mebarka',
-  'Let’s build',
-  'ENGINEERING THROUGH',
-  'EXPERIMENTATION.',
-  'ENGINEERING EXPERIMENTS',
+  'NEXORA',
+  'First place',
+  'Thirduni Spotlight 2026',
+  'Interactive simulation',
+  'Try the light',
+  'Let’s build something.',
+  'AB40D — ALGERIA',
+  'SE7ENX Community',
 ];
-
 required.forEach((needle) => {
-  check(`missing content: ${needle}`, text.toUpperCase().includes(needle.toUpperCase()));
+  check(`missing content: ${needle}`, text.toLowerCase().includes(needle.toLowerCase()));
 });
 
-check('no unhandled static fallback labels', !text.includes('undefined'));
-check('project articles rendered', window.document.querySelectorAll('article.project').length === 8);
-check('verification ledger present', window.document.querySelectorAll('.verification__row').length >= 6);
-check('external links have rel', [...window.document.querySelectorAll('a[target="_blank"]')].every((a) => (a.getAttribute('rel') ?? '').includes('noopener')));
-check('images have alt text', [...window.document.querySelectorAll('img')].every((img) => Boolean(img.getAttribute('alt'))));
-check('all images use local assets', [...window.document.querySelectorAll('img')].every((img) => (img.getAttribute('src') ?? '').startsWith('/images/')));
-const fs = await import('node:fs');
-const path = await import('node:path');
-const missingAssets = [...window.document.querySelectorAll('img')]
-  .map((img) => img.getAttribute('src') ?? '')
-  .filter((src) => src.startsWith('/images/'))
-  .filter((src) => !fs.existsSync(path.join(process.cwd(), 'public', src)));
-check(`missing image files: ${missingAssets.join(', ')}`, missingAssets.length === 0);
-check('skip link present', Boolean(window.document.querySelector('.skip-link')));
-check('single h1', window.document.querySelectorAll('h1').length === 1);
-check('main landmark', Boolean(window.document.querySelector('main#main')));
-
-// Interaction: switch a signal stage and confirm the panel updates.
-const stages = [...window.document.querySelectorAll<HTMLButtonElement>('.signal__stage')];
-check('seven signal stages', stages.length === 7);
-if (stages[3]) {
-  await act(async () => {
-    stages[3].dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  });
-  const panel = window.document.querySelector('.signal__panel');
-  check('signal panel updates', (panel?.textContent ?? '').includes('Controller'));
-}
-
-// Interaction: open a lightbox figure.
-const figure = window.document.querySelector<HTMLButtonElement>('.figure');
-if (figure) {
-  await act(async () => {
-    figure.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  });
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 60));
-  });
-  check('lightbox opens', Boolean(window.document.querySelector('.lightbox')));
-  const close = window.document.querySelector<HTMLButtonElement>('.lightbox__bar .icon-btn');
-  if (close) {
-    await act(async () => {
-      close.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-    });
-  }
-}
-
-// Interaction: NODE floating companion.
-const nodeButton = [...window.document.querySelectorAll<HTMLButtonElement>('.nav__tools .tool-btn')].find((button) =>
-  button.textContent?.includes('NODE'),
-);
-if (nodeButton) {
-  await act(async () => {
-    nodeButton.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  });
-  check('NODE companion opens', Boolean(window.document.querySelector('.companion__panel')));
-  check('NODE shows a caption', (window.document.querySelector('.companion__caption')?.textContent ?? '').length > 20);
-  const mute = window.document.querySelector<HTMLButtonElement>('.companion__head-actions .companion__icon');
-  if (mute) {
-    await act(async () => {
-      mute.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-    });
-    check('NODE mute is a toggle', mute.getAttribute('aria-pressed') === 'true');
-  }
-}
-
-// Interaction: project category filters.
-const filterChips = [...window.document.querySelectorAll<HTMLButtonElement>('.filter-chip')];
-check('project filters render', filterChips.length === 4);
-const buildingChip = filterChips.find((chip) => (chip.textContent ?? '').includes('Smart buildings'));
-if (buildingChip) {
-  await act(async () => {
-    buildingChip.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  });
-  const remaining = window.document.querySelectorAll('.project').length;
-  check('filter narrows the list', remaining > 0 && remaining < 8);
-  check('filter is announced', buildingChip.getAttribute('aria-pressed') === 'true');
-  const allChip = filterChips.find((chip) => (chip.textContent ?? '').includes('All work'));
-  await act(async () => {
-    allChip?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  });
-  check('filter restores every project', window.document.querySelectorAll('.project').length === 8);
-}
-
-// Interaction: building level rows.
-const levelButtons = window.document.querySelectorAll<HTMLButtonElement>('.level-row__btn');
-check('five building levels', levelButtons.length === 5);
-if (levelButtons[2]) {
-  await act(async () => {
-    levelButtons[2].dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  });
-  check('level row expands', levelButtons[2].getAttribute('aria-expanded') === 'true');
-}
-
-// A11y spot checks
-check('buttons have accessible names', [...window.document.querySelectorAll('button')].every((button) => {
-  const name = button.getAttribute('aria-label') ?? button.textContent ?? '';
-  return name.trim().length > 0;
-}));
-check('no aria-hidden on focusable ancestors', !html.includes('aria-hidden="true" tabindex'));
-
-if (process.env.OUTLINE) {
-  const headings = [...window.document.querySelectorAll('h1,h2,h3')].map(
-    (h) => `${h.tagName}  ${(h.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 80)}`,
-  );
-  console.log(headings.join('\n'));
-  console.log('sections:', [...window.document.querySelectorAll('section[id], article[id]')].map((s) => s.id).join(' '));
-}
-
-// ---- structural audit: links, images, ids, accessible names ----
-const doc = window.document;
-const ids = [...doc.querySelectorAll('[id]')].map((el) => el.id);
-const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
-if (dupes.length) failures.push(`duplicate ids: ${dupes.join(', ')}`);
-
-const missingTargets = [...doc.querySelectorAll('a[href^="#"]')]
-  .map((a) => a.getAttribute('href') ?? '')
-  .filter((href) => href.length > 1 && !doc.getElementById(href.slice(1)));
-if (missingTargets.length) failures.push(`anchors without targets: ${missingTargets.join(', ')}`);
-
-const allowedHosts = [
-  'github.com',
-  'www.linkedin.com',
-  'discord.gg',
-  'www.youtube.com',
-  'youtu.be',
-  'se7en-bay.vercel.app',
+const forbidden = [
+  'GAM Assurances',
+  'El Bayadh',
+  'CFPA',
+  'Nour Bachir',
+  'Instagram',
+  '@gmail',
+  'mailto:',
+  'Certification',
+  'BMS dashboard',
 ];
-const badLinks = [...doc.querySelectorAll('a[href]')]
+forbidden.forEach((needle) => {
+  check(`removed content still present: ${needle}`, !text.toLowerCase().includes(needle.toLowerCase()));
+});
+
+check('four project articles', doc.querySelectorAll('article.project').length === 4);
+check('one h1', doc.querySelectorAll('h1').length === 1);
+check('main landmark', Boolean(doc.querySelector('main#main')));
+check('skip link', Boolean(doc.querySelector('.skip-link')));
+check('navigation ids match sections', ['home', 'work', 'light', 'about', 'contact'].every((id) => Boolean(doc.getElementById(id))));
+check('recognition section exists', Boolean(doc.getElementById('recognition')));
+check('thirduni award shown once in work', (text.match(/First Place — Thirduni Spotlight 2026/gi) ?? []).length >= 1);
+check('simulated prototype note', /simulated/i.test(text));
+check('no undefined text', !text.includes('undefined') && !text.includes('NaN'));
+
+// ---------- portraits and images ----------
+const images = [...doc.querySelectorAll('img')];
+check('images have alt text', images.every((img) => Boolean(img.getAttribute('alt')?.trim())));
+check('lazy project images', images.filter((img) => img.closest('.project')).every((img) => img.getAttribute('loading') === 'lazy'));
+const missingImages = images
+  .map((img) => img.getAttribute('src') ?? '')
+  .filter((src) => src.startsWith('/'))
+  .filter((src) => !existsSync(join(process.cwd(), 'public', src)));
+check(`missing image files: ${missingImages.join(', ')}`, missingImages.length === 0);
+check('portrait used in hero and about', images.filter((img) => img.getAttribute('src') === '/images/portrait.webp').length === 2);
+
+// ---------- light interaction ----------
+const stage = doc.querySelector('.light__stage');
+check('light stage renders', Boolean(stage));
+check('light starts off', stage?.getAttribute('data-state') === 'off');
+check('static room fallback active', Boolean(doc.querySelector('.lightfallback')));
+check('fallback reflects off state', doc.querySelector('.lightfallback')?.getAttribute('data-on') === 'false');
+
+const onButton = [...doc.querySelectorAll<HTMLButtonElement>('.light__btn')].find((b) => /light on/i.test(b.textContent ?? ''));
+const offButton = [...doc.querySelectorAll<HTMLButtonElement>('.light__btn')].find((b) => /light off/i.test(b.textContent ?? ''));
+check('two light controls', Boolean(onButton && offButton));
+
+await click(onButton ?? null);
+check('light turns on', stage?.getAttribute('data-state') === 'on');
+check('light button reflects state', onButton?.getAttribute('aria-pressed') === 'true');
+check('fallback reflects on state', doc.querySelector('.lightfallback')?.getAttribute('data-on') === 'true');
+check('status announced', /light on/i.test(doc.querySelector('.light__live')?.textContent ?? ''));
+
+await click(offButton ?? null);
+check('light turns off again', stage?.getAttribute('data-state') === 'off');
+check('off status announced', /light off/i.test(doc.querySelector('.light__live')?.textContent ?? ''));
+
+// ---------- gallery ----------
+const photo = doc.querySelector<HTMLButtonElement>('.photo');
+await click(photo);
+await wait(60);
+check('lightbox opens', Boolean(doc.querySelector('.lightbox')));
+await click(doc.querySelector('.lightbox__bar .icon-btn'));
+await wait(260);
+check('lightbox closes', !doc.querySelector('.lightbox'));
+
+// ---------- NODE ----------
+await wait(1500);
+const nodeBubble = doc.querySelector<HTMLButtonElement>('.node__bubble');
+check('NODE bubble exists', Boolean(nodeBubble));
+await click(nodeBubble);
+check('NODE panel opens', Boolean(doc.querySelector('.node__panel')));
+check('NODE text is written copy', (doc.querySelector('.node__text')?.textContent ?? '').length > 20);
+check('NODE explains it is not live', /not a live assistant/i.test(doc.querySelector('.node__foot')?.textContent ?? ''));
+await click(doc.querySelector('.node__close'));
+check('NODE panel closes', !doc.querySelector('.node__panel'));
+
+// ---------- header / menu ----------
+const mobileMenu = doc.getElementById('site-menu');
+check('mobile menu starts closed', mobileMenu?.hasAttribute('hidden') === true);
+const menuButton = doc.querySelector<HTMLButtonElement>('.menu-btn');
+await click(menuButton);
+check('mobile menu opens', mobileMenu?.hasAttribute('hidden') === false);
+await click(menuButton);
+
+// ---------- links ----------
+const blankLinks = [...doc.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')];
+check('external links use noopener', blankLinks.every((a) => (a.getAttribute('rel') ?? '').includes('noopener')));
+const allowedHosts = ['github.com', 'www.linkedin.com', 'discord.gg', 'www.youtube.com', 'youtu.be'];
+const badLinks = [...doc.querySelectorAll<HTMLAnchorElement>('a[href]')]
   .map((a) => a.getAttribute('href') ?? '')
   .filter((href) => /^https?:/.test(href) && !allowedHosts.some((host) => href.startsWith(`https://${host}/`)));
-if (badLinks.length) failures.push(`unexpected external links: ${badLinks.join(', ')}`);
+check(`unexpected external links: ${badLinks.join(', ')}`, badLinks.length === 0);
+check('GitHub profile linked', blankLinks.some((a) => a.href === 'https://github.com/Ab40D'));
+check('LinkedIn linked', blankLinks.some((a) => (a.getAttribute('href') ?? '').includes('linkedin.com/in/abdelkhalekmammeri')));
+check('Discord community linked', blankLinks.some((a) => (a.getAttribute('href') ?? '') === 'https://discord.gg/mbAgnsdsG'));
 
-const cvLinks = [...doc.querySelectorAll<HTMLAnchorElement>('a[download]')].map((a) => a.getAttribute('href') ?? '');
-check('CV download is wired', cvLinks.length > 0);
-const missingCv = cvLinks.filter((href) => !existsSync(join(process.cwd(), 'public', href)));
-if (missingCv.length) failures.push(`missing CV file: ${missingCv.join(', ')}`);
+const cvLinks = [...doc.querySelectorAll<HTMLAnchorElement>('a[download]')];
+check('CV download wired', cvLinks.length >= 2);
+const missingCv = cvLinks
+  .map((a) => a.getAttribute('href') ?? '')
+  .filter((href) => !existsSync(join(process.cwd(), 'public', href)));
+check(`missing CV file: ${missingCv.join(', ')}`, missingCv.length === 0);
 
-const missingImages = [...doc.querySelectorAll('img')]
-  .map((img) => img.getAttribute('src') ?? '')
-  .filter((src) => src.startsWith('/') && !existsSync(join(process.cwd(), 'public', src)));
-if (missingImages.length) failures.push(`missing image files: ${missingImages.join(', ')}`);
+const missingTargets = [...doc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
+  .map((a) => a.getAttribute('href') ?? '')
+  .filter((href) => href.length > 1 && !doc.getElementById(href.slice(1)));
+check(`anchors without targets: ${missingTargets.join(', ')}`, missingTargets.length === 0);
+
+const ids = [...doc.querySelectorAll('[id]')].map((el) => el.id);
+const dupes = ids.filter((id, index) => ids.indexOf(id) !== index);
+check(`duplicate ids: ${dupes.join(', ')}`, dupes.length === 0);
 
 const unnamed = [...doc.querySelectorAll('button')].filter(
-  (b) => !(b.getAttribute('aria-label') ?? '').trim() && !(b.textContent ?? '').trim(),
+  (button) => !(button.getAttribute('aria-label') ?? '').trim() && !(button.textContent ?? '').trim(),
 );
-if (unnamed.length) failures.push(`buttons without accessible names: ${unnamed.length}`);
+check(`buttons without accessible names: ${unnamed.length}`, unnamed.length === 0);
 
+// ---------- static document ----------
+const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
+check('Changa One stylesheet', /fonts\.googleapis\.com[^"]*Changa\+One/.test(html));
+check('font preconnect', /fonts\.gstatic\.com/.test(html) && /fonts\.googleapis\.com/.test(html));
+check('dark theme colour', /theme-color" content="#080808"/.test(html));
+check('document language', /<html lang="en"/.test(html));
+
+if (process.env.OUTLINE) {
+  const headings = [...doc.querySelectorAll('h1,h2,h3')].map(
+    (heading) => `${heading.tagName}  ${(heading.textContent ?? '').replace(/\s+/g, ' ').trim()}`,
+  );
+  console.log(headings.join('\n'));
+  console.log('sections:', [...doc.querySelectorAll('main > section, article[id], footer')].map((el) => el.id || el.className).join(' | '));
+  console.log('CTAs:', [...doc.querySelectorAll('.btn, .work__all')].map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim()).join(' | '));
+}
+
+// ---------- report ----------
 if (failures.length > 0) {
   console.error(`SMOKE FAILED — ${failures.length} issue(s)`);
   failures.forEach((failure) => console.error(`  · ${failure}`));
   process.exitCode = 1;
 } else {
   console.log('SMOKE OK');
-  console.log(`  nodes: ${window.document.querySelectorAll('*').length}`);
-  console.log(`  projects: ${window.document.querySelectorAll('article.project').length}`);
-  console.log(`  figures: ${window.document.querySelectorAll('.figure').length}`);
-  console.log(`  images: ${window.document.querySelectorAll('img').length}`);
+  console.log(`  nodes: ${doc.querySelectorAll('*').length}`);
+  console.log(`  projects: ${doc.querySelectorAll('article.project').length}`);
+  console.log(`  photos: ${doc.querySelectorAll('.photo').length}`);
+  console.log(`  images: ${doc.querySelectorAll('img').length}`);
 }
 
-root.unmount();
+await act(async () => {
+  root.unmount();
+});
 process.exit(failures.length > 0 ? 1 : 0);

@@ -1,117 +1,19 @@
-import type { NodePose } from '../scenes/guide/NodeModel';
-
 /**
- * NODE's scripted lines. NODE is a guide, not a live assistant: every line is
- * written in advance, tied to a section that actually exists on the page.
+ * NODE's scripted notes. NODE is a small guide, not a live assistant: every
+ * line is written in advance and tied to something that is actually on screen.
  */
-export type CompanionLine = {
-  id: string;
-  text: string;
-  pose: NodePose;
+export const nodeIntro =
+  "I'm NODE, a small guide. I'll keep quiet unless you open me.";
+
+export const nodeCopy: Record<string, string> = {
+  home: 'This is the index: four projects, one interactive room, and a short introduction. Scroll at your own pace.',
+  work: 'Four selected projects. Each one lists only what has been built and verified.',
+  se7enx: 'SE7ENX: an intelligent building platform. The interface is a simulated prototype, and it is labelled that way.',
+  aurel: 'AUREL HOUSE: a five-level digital twin used to explore building management concepts.',
+  neurohand: 'NEUROHAND: turning hand gestures into interactive input. The demo runs on a real video.',
+  nexora: 'NEXORA: a local-first platform for connected devices and natural interaction.',
+  recognition: 'SE7ENX received First Place at Thirduni Spotlight 2026, as a simulated prototype.',
+  light: 'One lamp, one switch. Press Light on and watch the room change. Everything here is simulated.',
+  about: 'The short version: hardware, software, and interfaces that feel natural to use.',
+  contact: 'Want to talk engineering or collaboration? The links below actually reach me.',
 };
-
-export const companionLines: CompanionLine[] = [
-  {
-    id: 'enter',
-    text: "Welcome. I'm NODE. Let's explore the engineering work together — you can ignore me and scroll.",
-    pose: 'greet',
-  },
-  {
-    id: 'building',
-    text: 'Five levels, one system. Hover a level to inspect it, or select one to open the details.',
-    pose: 'point',
-  },
-  {
-    id: 'works',
-    text: 'Eight documented builds, each labelled by what has actually been verified.',
-    pose: 'talk',
-  },
-  {
-    id: 'se7enx',
-    text: 'This is SE7ENX, an intelligent building platform. Follow the loop from human intent to feedback.',
-    pose: 'talk',
-  },
-  {
-    id: 'thirduni',
-    text: 'A simulated prototype, awarded First Place at Thirduni Spotlight 2026. Simulated — and labelled that way.',
-    pose: 'greet',
-  },
-  {
-    id: 'aurel',
-    text: 'Here you can explore a five-level digital twin and its building management concepts.',
-    pose: 'point',
-  },
-  {
-    id: 'nexora',
-    text: 'NEXORA: one local-first interface for voice, gestures and 3D feedback. Still in development.',
-    pose: 'think',
-  },
-  {
-    id: 'neurohand',
-    text: 'Take a look at how hand gestures become interactive inputs. Try the poses below the hand.',
-    pose: 'think',
-  },
-  {
-    id: 'sign-language',
-    text: 'Two handshapes, one decision. This is a static prototype — not a sign-language translator.',
-    pose: 'talk',
-  },
-  {
-    id: 'gesture-lighting',
-    text: 'From camera to lamp: gesture, Home Assistant, Shelly, physical light. Watch the chain.',
-    pose: 'point',
-  },
-  {
-    id: 'mqtt',
-    text: 'Commands travel across the network. Follow the path from Node-RED to the device on the floor.',
-    pose: 'point',
-  },
-  {
-    id: 'signal',
-    text: 'Seven stages from human intent to physical feedback. Select a stage to see the project behind it.',
-    pose: 'talk',
-  },
-  {
-    id: 'recognition',
-    text: 'The work has been recognised twice. Both awards are documented, nothing else is claimed.',
-    pose: 'greet',
-  },
-  {
-    id: 'trajectory',
-    text: 'Experience and education, in order — training, field observation and teaching.',
-    pose: 'talk',
-  },
-  {
-    id: 'about',
-    text: 'The person behind the systems: local-first, interoperability, human-centred interfaces, hardware honesty.',
-    pose: 'idle',
-  },
-  {
-    id: 'contact',
-    text: "Interested in collaborating? Let's connect. The links are real and monitored.",
-    pose: 'point',
-  },
-];
-
-/** The sections NODE watches, in page order. */
-export const companionSections = [
-  'enter',
-  'building',
-  'works',
-  'se7enx',
-  'thirduni',
-  'aurel',
-  'nexora',
-  'neurohand',
-  'sign-language',
-  'gesture-lighting',
-  'mqtt',
-  'signal',
-  'recognition',
-  'trajectory',
-  'about',
-  'contact',
-] as const;
-
-export const companionLineFor = (id: string): CompanionLine =>
-  companionLines.find((line) => line.id === id) ?? companionLines[0];

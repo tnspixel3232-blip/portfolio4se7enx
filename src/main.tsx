@@ -1,8 +1,6 @@
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/space-grotesk';
+import '@fontsource/changa-one/latin-400.css';
 import '@fontsource-variable/dm-sans';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/sections.css';

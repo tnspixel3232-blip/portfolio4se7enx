@@ -28,34 +28,7 @@ export function Reveal({
   );
 }
 
-export function SectionHead({
-  index,
-  title,
-  aside,
-  id,
-}: {
-  index: string;
-  title: ReactNode;
-  aside?: ReactNode;
-  id?: string;
-}) {
-  return (
-    <div className="section-head">
-      <div>
-        <div className="section-head__index">
-          <span className="mono">{index}</span>
-          <i className="rule" aria-hidden="true" />
-        </div>
-        <h2 className="section-head__title" id={id}>
-          {title}
-        </h2>
-      </div>
-      {aside ? <div className="section-head__aside">{aside}</div> : null}
-    </div>
-  );
-}
-
-export function Arrow({ className = 'btn__arrow' }: { className?: string }) {
+export function Arrow({ className = 'arrow' }: { className?: string }) {
   return (
     <span className={className} aria-hidden="true">
       →
@@ -63,85 +36,49 @@ export function Arrow({ className = 'btn__arrow' }: { className?: string }) {
   );
 }
 
-export function Corners() {
-  return (
-    <>
-      <span className="corner corner--tl" aria-hidden="true" />
-      <span className="corner corner--tr" aria-hidden="true" />
-      <span className="corner corner--bl" aria-hidden="true" />
-      <span className="corner corner--br" aria-hidden="true" />
-    </>
-  );
-}
-
-export function Figure({
+/** One project image, clickable to open the shared lightbox. */
+export function Photo({
   shot,
   shots,
   index,
   className,
-  showZoom = true,
+  variant = 'wide',
 }: {
   shot: Shot;
   shots: Shot[];
   index: number;
   className?: string;
-  showZoom?: boolean;
+  variant?: 'wide' | 'thumb';
 }) {
   const { open } = useLightbox();
   return (
     <button
       type="button"
-      className={['figure', shot.portrait ? 'figure--portrait' : '', className].filter(Boolean).join(' ')}
+      className={['photo', `photo--${variant}`, className].filter(Boolean).join(' ')}
       onClick={() => open(shots, index)}
       aria-label={`Open image: ${shot.caption}`}
     >
-      <Corners />
-      <span className="figure__media" data-fit={shot.fit ?? 'cover'}>
-        <span className="figure__index" aria-hidden="true">
-          FIG. {String(index + 1).padStart(2, '0')}
-        </span>
-        {showZoom ? (
-          <span className="figure__zoom" aria-hidden="true">
-            ENLARGE
-          </span>
-        ) : null}
-        <img src={shot.src} alt={shot.alt} loading="lazy" decoding="async" width={1600} height={1000} />
-      </span>
-      <span className="figure__footer">
-        <span className="figure__caption">{shot.caption}</span>
-        <span className="figure__tag" aria-hidden="true">
-          ↗
-        </span>
+      <img src={shot.src} alt={shot.alt} loading="lazy" decoding="async" width={1600} height={1000} />
+      <span className="photo__caption">
+        {shot.caption}
+        <span aria-hidden="true">↗</span>
       </span>
     </button>
   );
 }
 
-export function TagList({ items }: { items: readonly string[] }) {
-  return (
-    <div className="tags">
-      {items.map((item) => (
-        <span className="tag" key={item}>
-          {item}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-export function SceneLoader({ label = 'Loading scene', className = 'scene__fallback' }: { label?: string; className?: string }) {
+export function SceneLoader({ label = 'Loading', className = 'scene__fallback' }: { label?: string; className?: string }) {
   return (
     <div className={className} aria-hidden="true">
-      <span className="loader">
-        <span className="loader__bar" />
+      <span className="scene__loader">
+        <span className="scene__loader-bar" />
         {label}
       </span>
     </div>
   );
 }
 
-
-/** Keeps a failed or unsupported 3D scene from taking down the page. */
+/** Keeps a failing 3D scene from taking down the page. */
 export class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
@@ -150,21 +87,10 @@ export class SceneBoundary extends Component<{ children: ReactNode; fallback: Re
   }
 
   componentDidCatch(error: unknown) {
-    // The surrounding section keeps its HTML content; only the scene is replaced.
     console.warn('[scene] falling back to static content:', error);
   }
 
   render() {
     return this.state.failed ? this.props.fallback : this.props.children;
   }
-}
-
-export function SceneFallback({ label, className = 'scene__fallback' }: { label: string; className?: string }) {
-  return (
-    <div className={className} role="img" aria-label={label}>
-      <span className="mono" style={{ letterSpacing: '0.2em', textTransform: 'uppercase' }}>
-        {label}
-      </span>
-    </div>
-  );
 }
