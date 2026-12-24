@@ -8,6 +8,8 @@
  *
  *   npx tsx scripts/smoke.tsx
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import * as React from 'react';
 import { act } from 'react';
@@ -233,6 +235,40 @@ if (process.env.OUTLINE) {
   console.log(headings.join('\n'));
   console.log('sections:', [...window.document.querySelectorAll('section[id], article[id]')].map((s) => s.id).join(' '));
 }
+
+// ---- structural audit: links, images, ids, accessible names ----
+const doc = window.document;
+const ids = [...doc.querySelectorAll('[id]')].map((el) => el.id);
+const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+if (dupes.length) failures.push(`duplicate ids: ${dupes.join(', ')}`);
+
+const missingTargets = [...doc.querySelectorAll('a[href^="#"]')]
+  .map((a) => a.getAttribute('href') ?? '')
+  .filter((href) => href.length > 1 && !doc.getElementById(href.slice(1)));
+if (missingTargets.length) failures.push(`anchors without targets: ${missingTargets.join(', ')}`);
+
+const allowedHosts = [
+  'github.com',
+  'www.linkedin.com',
+  'discord.gg',
+  'www.youtube.com',
+  'youtu.be',
+  'se7en-bay.vercel.app',
+];
+const badLinks = [...doc.querySelectorAll('a[href]')]
+  .map((a) => a.getAttribute('href') ?? '')
+  .filter((href) => /^https?:/.test(href) && !allowedHosts.some((host) => href.startsWith(`https://${host}/`)));
+if (badLinks.length) failures.push(`unexpected external links: ${badLinks.join(', ')}`);
+
+const missingImages = [...doc.querySelectorAll('img')]
+  .map((img) => img.getAttribute('src') ?? '')
+  .filter((src) => src.startsWith('/') && !existsSync(join(process.cwd(), 'public', src)));
+if (missingImages.length) failures.push(`missing image files: ${missingImages.join(', ')}`);
+
+const unnamed = [...doc.querySelectorAll('button')].filter(
+  (b) => !(b.getAttribute('aria-label') ?? '').trim() && !(b.textContent ?? '').trim(),
+);
+if (unnamed.length) failures.push(`buttons without accessible names: ${unnamed.length}`);
 
 if (failures.length > 0) {
   console.error(`SMOKE FAILED — ${failures.length} issue(s)`);

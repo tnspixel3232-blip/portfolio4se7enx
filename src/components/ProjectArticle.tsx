@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useRef, type ReactNode } from 'react';
 import type { Project } from '../data/projects';
 import { verificationLabels } from '../data/projects';
 import { Reveal, TagList } from './ui';
@@ -13,6 +13,23 @@ import GestureChain from './media/GestureChain';
 import MqttDiagram from './media/MqttDiagram';
 import { SceneLoader } from './ui';
 import { useGuide } from './GuideProvider';
+
+/** Native <details> kept uncontrolled so visitors can open and close it freely. */
+function Detail({
+  defaultOpen,
+  children,
+}: {
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (ref.current) ref.current.open = Boolean(defaultOpen);
+  }, [defaultOpen]);
+
+  return <details ref={ref}>{children}</details>;
+}
 
 function Media({ project }: { project: Project }) {
   switch (project.variant) {
@@ -228,7 +245,7 @@ export default function ProjectArticle({ project }: { project: Project }) {
       {project.details.length > 0 ? (
         <div className="project__details">
           {project.details.map((detail, index) => (
-            <details key={detail.label} open={index === 0}>
+            <Detail key={detail.label} defaultOpen={index === 0}>
               <summary>
                 {detail.label}
                 <span className="plus" aria-hidden="true" />
@@ -242,7 +259,7 @@ export default function ProjectArticle({ project }: { project: Project }) {
                   </ul>
                 </div>
               </div>
-            </details>
+            </Detail>
           ))}
         </div>
       ) : null}

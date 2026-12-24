@@ -259,7 +259,7 @@ function BuildingRig({
     const aspect = state.size.width / Math.max(1, state.size.height);
     if (!framing.current || Math.abs(framing.current.aspect - aspect) > 0.02) {
       const probe = directionFromAngles(0.4, 0.22);
-      const margin = compactView ? { marginX: 0.74, marginY: 0.66 } : { marginX: 0.86, marginY: 0.8 };
+      const margin = compactView ? { marginX: 0.84, marginY: 0.6 } : { marginX: 0.86, marginY: 0.8 };
       framing.current = {
         aspect,
         assembled: fitModel(boxes.assembled, { fov: 30, aspect, direction: probe, ...margin }),

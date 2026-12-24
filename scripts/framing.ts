@@ -53,7 +53,7 @@ const viewports: [string, number][] = [
 
 for (const [label, aspect] of viewports) {
   const compact = aspect < 0.85;
-  const margin = compact ? { marginX: 0.74, marginY: 0.66 } : { marginX: 0.86, marginY: 0.8 };
+  const margin = compact ? { marginX: 0.84, marginY: 0.6 } : { marginX: 0.86, marginY: 0.8 };
   const probe = directionFromAngles(0.4, 0.22);
   const a = fitModel(states.assembled, { fov: 30, aspect, direction: probe, ...margin });
   const s = fitModel(states.separated, { fov: 30, aspect, direction: probe, ...margin });
