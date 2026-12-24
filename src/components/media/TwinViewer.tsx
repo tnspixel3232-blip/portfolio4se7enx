@@ -88,7 +88,7 @@ export default function TwinViewer({ shots }: { shots: Shot[] }) {
         </div>
 
         <div className="twin__actions">
-          <button type="button" className="btn btn--sm" onClick={() => open(shots, 0)} style={{ width: '100%' }}>
+          <button type="button" className="btn btn--sm btn--quiet" onClick={() => open(shots, 0)} style={{ width: '100%' }}>
             All eight documented views <span className="btn__arrow" aria-hidden="true">→</span>
           </button>
         </div>

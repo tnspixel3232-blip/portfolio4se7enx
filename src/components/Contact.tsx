@@ -49,7 +49,7 @@ export default function Contact() {
         <div className="contact__head">
           <div>
             <div className="section-head__index">
-              <span className="mono">08 / CONTACT</span>
+              <span className="mono">07 / CONTACT</span>
               <i className="rule" aria-hidden="true" />
             </div>
             <h2 className="contact__title" id="contact-title">
@@ -72,6 +72,19 @@ export default function Contact() {
               <span className="status__dot" aria-hidden="true" />
               Available for collaboration · El Bayadh, DZ
             </span>
+            <div className="contact__actions">
+              <a className="btn btn--solid" href={site.cv} download>
+                Download CV <span aria-hidden="true">↓</span>
+              </a>
+              <a
+                className="btn btn--blue"
+                href={site.links.linkedin}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                Let&rsquo;s connect <span className="btn__arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
             {site.contactEmail ? (
               <a className="btn btn--solid" href={`mailto:${site.contactEmail}`} style={{ alignSelf: 'flex-start' }}>
                 Email <span className="btn__arrow" aria-hidden="true">→</span>
@@ -185,7 +198,7 @@ export default function Contact() {
               <button type="button" className="btn btn--sm" onClick={scrollToTop}>
                 Return to the top <span className="btn__arrow" aria-hidden="true">↑</span>
               </button>
-              <a className="btn btn--sm" href={site.links.github} target="_blank" rel="noreferrer noopener">
+              <a className="btn btn--sm btn--quiet" href={site.links.github} target="_blank" rel="noreferrer noopener">
                 GitHub <span className="btn__arrow" aria-hidden="true">↗</span>
               </a>
             </div>

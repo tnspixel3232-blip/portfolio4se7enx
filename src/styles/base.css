@@ -4,20 +4,31 @@
    ========================================================================== */
 
 :root {
-  --ink: #080808;
-  --ink-2: #111111;
-  --ink-3: #171717;
-  --paper: #f5f5f2;
-  --paper-dim: #d8d8d3;
-  --grey: #898989;
-  --grey-dim: #7c7c79;
-  --metal: #9a9a95;
-  --line: #292929;
-  --line-soft: #1c1c1c;
-  --line-strong: #3a3a38;
+  --ink: #08090b;
+  --ink-2: #111318;
+  --ink-3: #171a21;
+  --paper: #f5f5f5;
+  --paper-dim: #d6d7dd;
+  --grey: #a1a1aa;
+  --grey-dim: #8b8c96;
+  --metal: #9fa1ad;
+  --line: #292c33;
+  --line-soft: #1b1e25;
+  --line-strong: #3a3e48;
 
-  --font-sans: 'Instrument Sans Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Accents — used for action, selection and system state, never as decoration. */
+  --gold: #e8b65a;
+  --gold-bright: #f4ce8a;
+  --gold-deep: #c08f36;
+  --gold-soft: rgba(232, 182, 90, 0.12);
+  --blue: #6b8cff;
+  --blue-soft: rgba(107, 140, 255, 0.12);
+  --green: #5ecf9d;
+  --green-soft: rgba(94, 207, 157, 0.12);
+
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', 'DM Sans Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: 'DM Sans Variable', 'DM Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --t-display: clamp(2.9rem, 8.4vw, 8.4rem);
   --t-h1: clamp(2rem, 4.8vw, 4.4rem);
@@ -63,11 +74,10 @@ body {
   font-size: var(--t-body);
   line-height: 1.62;
   font-weight: 400;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  font-variation-settings: 'wght' 400;
 }
 
 body.is-locked {
@@ -79,6 +89,7 @@ h2,
 h3,
 h4 {
   margin: 0;
+  font-family: var(--font-display);
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 0.98;
@@ -121,13 +132,14 @@ canvas {
 }
 
 ::selection {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--gold);
+  color: #14100a;
 }
 
 :focus-visible {
-  outline: 1px solid var(--paper);
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
+  border-radius: 4px;
 }
 
 /* ---------- film grain + vignette ---------- */
@@ -159,7 +171,6 @@ canvas {
   letter-spacing: 0.19em;
   text-transform: uppercase;
   font-weight: 400;
-  font-variation-settings: 'wght' 400;
   color: var(--grey);
 }
 
@@ -267,7 +278,7 @@ canvas {
 .section-head__index .rule {
   width: clamp(30px, 6vw, 90px);
   height: 1px;
-  background: var(--line-strong);
+  background: linear-gradient(90deg, var(--gold), rgba(232, 182, 90, 0));
 }
 
 .section-head__title {

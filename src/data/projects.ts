@@ -605,3 +605,25 @@ export const experiments = [
     alt: 'Arduino Uno with a 16x2 LCD displaying custom animation characters.',
   },
 ];
+
+/* Category filters for the project index. Purely editorial grouping —
+   no project is hidden by default. */
+export const projectFilters = [
+  { id: 'all', label: 'All work', note: 'Everything' },
+  { id: 'buildings', label: 'Smart buildings', note: 'BMS · twins · KNX' },
+  { id: 'automation', label: 'IoT & automation', note: 'MQTT · field devices' },
+  { id: 'interfaces', label: 'Human interfaces', note: 'Vision · gesture · voice' },
+] as const;
+
+export type ProjectFilterId = (typeof projectFilters)[number]['id'];
+
+export const projectFilterMap: Record<string, ProjectFilterId[]> = {
+  se7enx: ['buildings'],
+  thirduni: ['buildings', 'interfaces'],
+  aurel: ['buildings'],
+  nexora: ['interfaces', 'automation'],
+  neurohand: ['interfaces'],
+  'sign-language': ['interfaces'],
+  'gesture-lighting': ['automation', 'interfaces'],
+  mqtt: ['automation'],
+};

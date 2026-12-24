@@ -25,16 +25,16 @@ function HeroFallbackBuilding() {
         {[0, 1, 2, 3, 4].map((level) => {
           const y = 250 - level * 38;
           return (
-            <g key={level} stroke="rgba(245,245,242,0.34)" fill="rgba(245,245,242,0.035)" strokeWidth="1">
+            <g key={level} stroke="rgba(160,170,196,0.4)" fill="rgba(232,182,90,0.04)" strokeWidth="1">
               <polygon points={`100,${y - 32} 160,${y - 16} 100,${y} 40,${y - 16}`} />
               <polygon points={`40,${y - 16} 100,${y} 100,${y + 14} 40,${y - 2}`} />
               <polygon points={`100,${y} 160,${y - 16} 160,${y - 2} 100,${y + 14}`} />
-              <circle cx="128" cy={y - 6} r="1.7" fill="rgba(245,245,242,0.8)" stroke="none" />
+              <circle cx="128" cy={y - 6} r="1.7" fill="#e8b65a" stroke="none" />
             </g>
           );
         })}
-        <path d="M100 94 V60" stroke="rgba(245,245,242,0.28)" strokeWidth="1" />
-        <circle cx="100" cy="56" r="2.4" fill="#f5f5f2" />
+        <path d="M100 94 V60" stroke="rgba(107,140,255,0.45)" strokeWidth="1" />
+        <circle cx="100" cy="56" r="2.4" fill="#6b8cff" />
       </svg>
     </div>
   );
@@ -144,7 +144,7 @@ export default function Hero() {
                 <span className="status__dot" aria-hidden="true" />
                 Engineering exhibition · 2026
               </span>
-              <span className="micro">ABDELKHALEK MAMMERI / AB40D</span>
+              <span className="micro hero__author">ABDELKHALEK MAMMERI / AB40D</span>
             </div>
             <h1 className="hero__title">
               <span className="hero__title-line">
@@ -161,18 +161,21 @@ export default function Hero() {
               I build intelligent systems that connect people, hardware, software and the physical world.
             </p>
             <div className="hero__actions">
-              <button type="button" className="btn btn--solid" onClick={start}>
-                Explore with NODE <Arrow />
-              </button>
               <a
-                className="btn"
+                className="btn btn--solid btn--lg"
                 href="#works"
                 onClick={(event) => {
                   event.preventDefault();
                   scrollToSection('works');
                 }}
               >
-                Selected works <Arrow />
+                Explore projects <Arrow />
+              </a>
+              <button type="button" className="btn btn--blue btn--lg" onClick={start}>
+                Explore with NODE <Arrow />
+              </button>
+              <a className="btn btn--quiet btn--lg" href={site.cv} download>
+                Download CV <span aria-hidden="true">↓</span>
               </a>
             </div>
           </div>

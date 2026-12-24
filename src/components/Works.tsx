@@ -1,16 +1,24 @@
-import { projects } from '../data/projects';
+import { useMemo, useState } from 'react';
+import { projectFilterMap, projectFilters, projects, type ProjectFilterId } from '../data/projects';
 import { scrollToSection } from '../lib/scroll';
 import { Reveal, SectionHead } from './ui';
 import ProjectArticle from './ProjectArticle';
 import Experiments from './Experiments';
 
 export default function Works() {
+  const [filter, setFilter] = useState<ProjectFilterId>('all');
+
+  const visible = useMemo(
+    () => (filter === 'all' ? projects : projects.filter((project) => projectFilterMap[project.id]?.includes(filter))),
+    [filter],
+  );
+
   return (
     <section id="works" className="section works" aria-labelledby="works-title">
       <div className="shell">
         <SectionHead
           id="works-title"
-          index="03 / SELECTED WORKS"
+          index="02 / SELECTED WORKS"
           title={
             <>
               The work,{' '}
@@ -34,11 +42,11 @@ export default function Works() {
 
         <div className="works__intro">
           <div className="works__counter">
-            <strong>{String(projects.length).padStart(2, '0')}</strong>
-            <span>documented builds</span>
+            <strong>{String(visible.length).padStart(2, '0')}</strong>
+            <span>{filter === 'all' ? 'documented builds' : `of ${projects.length} documented builds`}</span>
           </div>
           <nav className="works__index" aria-label="Project index">
-            {projects.map((project) => (
+            {visible.map((project) => (
               <a
                 key={project.id}
                 href={`#${project.id}`}
@@ -55,9 +63,35 @@ export default function Works() {
           </nav>
         </div>
 
+        <div className="works__filters" role="group" aria-label="Filter projects by discipline">
+          {projectFilters.map((entry) => {
+            const count =
+              entry.id === 'all'
+                ? projects.length
+                : projects.filter((project) => projectFilterMap[project.id]?.includes(entry.id)).length;
+            return (
+              <button
+                key={entry.id}
+                type="button"
+                className="filter-chip"
+                aria-pressed={filter === entry.id}
+                onClick={() => setFilter(entry.id)}
+              >
+                <span>{entry.label}</span>
+                <em>{String(count).padStart(2, '0')}</em>
+              </button>
+            );
+          })}
+          <span className="works__filter-note">
+            {filter === 'all' ? 'Showing every build' : projectFilters.find((entry) => entry.id === filter)?.note}
+          </span>
+        </div>
+
         <div className="works__list">
-          {projects.map((project) => (
-            <ProjectArticle key={project.id} project={project} />
+          {visible.map((project) => (
+            <div key={project.id} className="works__item">
+              <ProjectArticle project={project} />
+            </div>
           ))}
         </div>
 

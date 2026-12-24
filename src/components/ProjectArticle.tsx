@@ -114,7 +114,7 @@ function Media({ project }: { project: Project }) {
 }
 
 export default function ProjectArticle({ project }: { project: Project }) {
-  const { select, setDockOpen } = useGuide();
+  const { select, setPanelOpen } = useGuide();
   const hasQuestions = Boolean(project.what && project.how && project.why);
 
   return (
@@ -216,7 +216,7 @@ export default function ProjectArticle({ project }: { project: Project }) {
           {project.links.map((link) => (
             <a
               key={link.href}
-              className={`btn btn--sm${link.kind === 'repo' ? ' btn--solid' : ''}`}
+              className={`btn btn--sm ${link.kind === 'repo' ? 'btn--quiet' : 'btn--blue'}`}
               href={link.href}
               target="_blank"
               rel="noreferrer noopener"
@@ -233,7 +233,7 @@ export default function ProjectArticle({ project }: { project: Project }) {
               className="btn btn--sm"
               onClick={() => {
                 select(2);
-                setDockOpen(true);
+                setPanelOpen(true);
               }}
             >
               NODE explains

@@ -37,7 +37,7 @@ export default function Experiments() {
               <div className="experiment__actions">
                 <TagList items={experiment.tech} />
                 <a
-                  className="btn btn--sm"
+                  className="btn btn--sm btn--quiet"
                   href={experiment.href}
                   target="_blank"
                   rel="noreferrer noopener"

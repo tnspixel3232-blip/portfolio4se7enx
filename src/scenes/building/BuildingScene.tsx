@@ -25,13 +25,13 @@ function useMaterials(highlight: number | null) {
   const materials = useMemo(() => {
     return Array.from({ length: LEVEL_COUNT }, () => ({
       body: new THREE.MeshStandardMaterial({
-        color: new THREE.Color('#212120'),
-        metalness: 0.82,
-        roughness: 0.4,
-        envMapIntensity: 0.9,
+        color: new THREE.Color('#20222a'),
+        metalness: 0.9,
+        roughness: 0.34,
+        envMapIntensity: 1.15,
       }),
       edge: new THREE.LineBasicMaterial({
-        color: new THREE.Color('#55554f'),
+        color: new THREE.Color('#5a606e'),
         transparent: true,
         opacity: 0.9,
       }),
@@ -42,10 +42,10 @@ function useMaterials(highlight: number | null) {
     materials.forEach((pair, index) => {
       const active = highlight === index;
       const dimmed = highlight !== null && !active;
-      pair.body.color.set(active ? '#33332f' : dimmed ? '#1a1a19' : '#212120');
-      pair.body.emissive.set(active ? '#151513' : '#000000');
-      pair.edge.color.set(active ? '#f5f5f2' : dimmed ? '#3c3c38' : '#55554f');
-      pair.edge.opacity = active ? 1 : dimmed ? 0.55 : 0.9;
+      pair.body.color.set(active ? '#2b2b31' : dimmed ? '#191b21' : '#20222a');
+      pair.body.emissive.set(active ? '#2a1f0d' : '#000000');
+      pair.edge.color.set(active ? '#e8b65a' : dimmed ? '#3a3e48' : '#5a606e');
+      pair.edge.opacity = active ? 1 : dimmed ? 0.5 : 0.85;
     });
   }, [highlight, materials]);
 
@@ -108,8 +108,8 @@ function Particles({ quality, active }: { quality: 'high' | 'low'; active: boole
       <bufferGeometry />
       <pointsMaterial
         ref={materialRef}
-        size={quality === 'high' ? 0.028 : 0.034}
-        color="#f5f5f2"
+        size={quality === 'high' ? 0.03 : 0.036}
+        color="#e8b65a"
         transparent
         opacity={0.85}
         sizeAttenuation
@@ -135,7 +135,7 @@ function Conduits() {
 
   return (
     <lineSegments geometry={geometry}>
-      <lineBasicMaterial color="#f5f5f2" transparent opacity={0.12} depthWrite={false} />
+      <lineBasicMaterial color="#6b8cff" transparent opacity={0.18} depthWrite={false} />
     </lineSegments>
   );
 }
@@ -310,16 +310,16 @@ function BuildingRig({
   return (
     <>
       <StudioEnvironment />
-      <fog attach="fog" args={['#080808', 11, 26]} />
-      <ambientLight intensity={0.42} />
-      <directionalLight position={[5, 8, 6]} intensity={2.2} color="#fffdf7" />
-      <directionalLight position={[-7, 3, -4]} intensity={0.8} color="#cfd2d6" />
-      <pointLight position={[0, 4.2, 0]} intensity={2.4} distance={9} decay={2} color="#e9e9e4" />
-      <pointLight position={[-2.4, 1.4, 2.2]} intensity={0.9} distance={7} decay={2} color="#ffffff" />
+      <fog attach="fog" args={['#08090b', 11, 26]} />
+      <ambientLight intensity={0.38} />
+      <directionalLight position={[5, 8, 6]} intensity={2.3} color="#fff8ec" />
+      <directionalLight position={[-7, 3, -4]} intensity={1.15} color="#6b8cff" />
+      <pointLight position={[0, 4.2, 0]} intensity={2.2} distance={9} decay={2} color="#f3e6cd" />
+      <pointLight position={[-2.4, 1.4, 2.2]} intensity={0.9} distance={7} decay={2} color="#e8b65a" />
 
       <group ref={groupRef} position={[0, 0, 0]}>
         <lineSegments geometry={grid} position={[0, -0.09, 0]} rotation={[0, 0.18, 0]}>
-          <lineBasicMaterial color="#f5f5f2" transparent opacity={0.055} depthWrite={false} />
+          <lineBasicMaterial color="#8fa0c4" transparent opacity={0.055} depthWrite={false} />
         </lineSegments>
 
         <Conduits />
@@ -357,7 +357,7 @@ function BuildingRig({
                       ref={(material) => {
                         nodeMaterials.current[current] = material;
                       }}
-                      color="#f5f5f2"
+                      color="#e8b65a"
                       transparent
                       opacity={0.85}
                       toneMapped={false}
@@ -365,11 +365,11 @@ function BuildingRig({
                   </mesh>
                   <mesh rotation={[-Math.PI / 2, 0, 0]}>
                     <ringGeometry args={[0.042, 0.047, 20]} />
-                    <meshBasicMaterial color="#f5f5f2" transparent opacity={0.28} depthWrite={false} />
+                    <meshBasicMaterial color="#e8b65a" transparent opacity={0.3} depthWrite={false} />
                   </mesh>
                   <mesh>
                     <sphereGeometry args={[0.09, 8, 8]} />
-                    <meshBasicMaterial color="#f5f5f2" transparent opacity={0.05} depthWrite={false} />
+                    <meshBasicMaterial color="#6b8cff" transparent opacity={0.06} depthWrite={false} />
                   </mesh>
                 </group>
               );
@@ -378,10 +378,10 @@ function BuildingRig({
         ))}
 
         <mesh geometry={core.body}>
-          <meshStandardMaterial color="#1a1a19" metalness={0.9} roughness={0.42} envMapIntensity={0.8} />
+          <meshStandardMaterial color="#191b21" metalness={0.92} roughness={0.36} envMapIntensity={0.95} />
         </mesh>
         <lineSegments geometry={core.edges}>
-          <lineBasicMaterial color="#6c6c66" transparent opacity={0.55} />
+          <lineBasicMaterial color="#727a8d" transparent opacity={0.5} />
         </lineSegments>
       </group>
 
@@ -489,7 +489,7 @@ export default function BuildingCanvas({
         <>
           {ready ? (
           <Canvas
-            dpr={compact ? [1, 1.4] : [1, 1.85]}
+            dpr={compact ? [1, 1.35] : [1, 1.8]}
             frameloop={active ? 'always' : 'demand'}
             camera={{ fov: 30, position: [5.2, 3.1, 8.6], near: 0.1, far: 60 }}
             gl={{ antialias: !compact, alpha: true, powerPreference: 'high-performance' }}

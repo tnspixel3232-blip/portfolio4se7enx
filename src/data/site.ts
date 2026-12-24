@@ -19,6 +19,8 @@ export const site = {
      To enable a mailto CTA, add a verified address in `contactEmail` — the
      Contact section renders it only when this string is non-empty. */
   contactEmail: '',
+  /* The CV supplied by Abdelkhalek Mammeri, served as a static file. */
+  cv: '/cv/Abdelkhalek-Mammeri-CV.pdf',
   intro:
     "I'm an electronics and embedded-systems student exploring the intersection of hardware, software, automation and intelligent environments.",
   introSecondary: [
@@ -46,15 +48,14 @@ export const site = {
 } as const;
 
 export const navigation = [
-  { id: 'enter', index: '00', label: 'Enter' },
+  { id: 'enter', index: '00', label: 'Home' },
   { id: 'building', index: '01', label: 'Building' },
-  { id: 'guide', index: '02', label: 'NODE' },
-  { id: 'works', index: '03', label: 'Works' },
-  { id: 'signal', index: '04', label: 'Signal' },
-  { id: 'recognition', index: '05', label: 'Recognition' },
-  { id: 'trajectory', index: '06', label: 'Trajectory' },
-  { id: 'about', index: '07', label: 'About' },
-  { id: 'contact', index: '08', label: 'Contact' },
+  { id: 'works', index: '02', label: 'Projects' },
+  { id: 'signal', index: '03', label: 'Signal' },
+  { id: 'recognition', index: '04', label: 'Recognition' },
+  { id: 'trajectory', index: '05', label: 'Experience' },
+  { id: 'about', index: '06', label: 'About' },
+  { id: 'contact', index: '07', label: 'Contact' },
 ] as const;
 
 export type BuildingLevel = {

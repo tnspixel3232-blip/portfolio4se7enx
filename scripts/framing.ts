@@ -47,7 +47,9 @@ const viewports: [string, number][] = [
   ['1280 laptop', 1280 / 800],
   ['1024 laptop', 1024 / 768],
   ['768 tablet', 768 / 1024],
+  ['430 phone', 430 / 932],
   ['390 mobile', 390 / 844],
+  ['375 mobile', 375 / 812],
   ['360 mobile', 360 / 780],
 ];
 

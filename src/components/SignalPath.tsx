@@ -12,7 +12,7 @@ export default function SignalPath() {
       <div className="shell">
         <SectionHead
           id="signal-title"
-          index="04 / THE SIGNAL PATH"
+          index="03 / THE SIGNAL PATH"
           title={
             <>
               One chain,{' '}

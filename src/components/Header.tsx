@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { navigation } from '../data/site';
+import { navigation, site } from '../data/site';
 import { useGuide } from './GuideProvider';
 import { useMotion } from '../lib/motion';
 import { scrollToSection, setScrollLock } from '../lib/scroll';
 
-const primary = ['building', 'works', 'signal', 'recognition', 'trajectory', 'contact'];
+const primary = ['building', 'works', 'about', 'contact', 'recognition', 'trajectory'];
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState('enter');
   const { paused, togglePaused } = useMotion();
-  const { setDockOpen, dockOpen } = useGuide();
+  const { setPanelOpen, panelOpen } = useGuide();
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -111,9 +111,10 @@ export default function Header() {
             <button
               type="button"
               className="tool-btn"
-              aria-expanded={dockOpen}
-              onClick={() => setDockOpen(!dockOpen)}
+              aria-expanded={panelOpen}
+              onClick={() => setPanelOpen(!panelOpen)}
             >
+              <span className="tool-btn__led tool-btn__led--gold" aria-hidden="true" />
               NODE
             </button>
             <button
@@ -166,12 +167,15 @@ export default function Header() {
           >
             Motion: {paused ? 'Paused' : 'On'}
           </button>
-          <a className="btn btn--sm" href="https://github.com/Ab40D" target="_blank" rel="noreferrer noopener">
+          <a className="btn btn--sm" href={site.cv} download>
+            CV <span aria-hidden="true">↓</span>
+          </a>
+          <a className="btn btn--sm btn--quiet" href={site.links.github} target="_blank" rel="noreferrer noopener">
             GitHub <span className="btn__arrow" aria-hidden="true">↗</span>
           </a>
           <a
-            className="btn btn--sm"
-            href="https://www.linkedin.com/in/abdelkhalekmammeri/"
+            className="btn btn--sm btn--quiet"
+            href={site.links.linkedin}
             target="_blank"
             rel="noreferrer noopener"
           >

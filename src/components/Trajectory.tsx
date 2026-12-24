@@ -7,7 +7,7 @@ export default function Trajectory() {
       <div className="shell">
         <SectionHead
           id="trajectory-title"
-          index="06 / TRAJECTORY"
+          index="05 / TRAJECTORY"
           title={
             <>
               Experience{' '}

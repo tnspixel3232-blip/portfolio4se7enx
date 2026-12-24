@@ -1,5 +1,5 @@
 import { site } from '../data/site';
-import { Reveal, SectionHead, Corners } from './ui';
+import { Reveal, SectionHead } from './ui';
 
 export default function About() {
   return (
@@ -7,7 +7,7 @@ export default function About() {
       <div className="shell">
         <SectionHead
           id="about-title"
-          index="07 / ABOUT"
+          index="06 / ABOUT"
           title={
             <>
               Engineering{' '}
@@ -38,25 +38,32 @@ export default function About() {
                 <span className="note__label">Position</span>
                 <span>
                   Open to engineering opportunities, research collaboration, technical discussions and interesting
-                  projects. The CV is maintained separately and is available on request — this page stands on its own.
+                  projects. The full CV is available below; this page stands on its own.
                 </span>
               </div>
+            </Reveal>
+            <Reveal delay={180}>
+              <a className="btn btn--solid" href={site.cv} download>
+                Download CV <span aria-hidden="true">↓</span>
+              </a>
             </Reveal>
           </div>
 
           <Reveal>
             <figure className="about__portrait">
-              <Corners />
               <img
                 src="/images/portrait.webp"
-                alt="Portrait of Abdelkhalek Mammeri, monochrome treatment"
+                alt="Portrait of Abdelkhalek Mammeri"
                 loading="lazy"
                 decoding="async"
                 width={800}
                 height={1000}
               />
               <figcaption>
-                <span>ABDELKHALEK MAMMERI</span>
+                <span>
+                  <i className="portrait__dot" aria-hidden="true" />
+                  ABDELKHALEK MAMMERI
+                </span>
                 <span>AB40D · {site.year}</span>
               </figcaption>
             </figure>

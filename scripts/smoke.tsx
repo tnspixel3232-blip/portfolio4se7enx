@@ -200,7 +200,7 @@ if (figure) {
   }
 }
 
-// Interaction: NODE dock.
+// Interaction: NODE floating companion.
 const nodeButton = [...window.document.querySelectorAll<HTMLButtonElement>('.nav__tools .tool-btn')].find((button) =>
   button.textContent?.includes('NODE'),
 );
@@ -208,7 +208,33 @@ if (nodeButton) {
   await act(async () => {
     nodeButton.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   });
-  check('NODE dock opens', Boolean(window.document.querySelector('.dock__panel')));
+  check('NODE companion opens', Boolean(window.document.querySelector('.companion__panel')));
+  check('NODE shows a caption', (window.document.querySelector('.companion__caption')?.textContent ?? '').length > 20);
+  const mute = window.document.querySelector<HTMLButtonElement>('.companion__head-actions .companion__icon');
+  if (mute) {
+    await act(async () => {
+      mute.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    });
+    check('NODE mute is a toggle', mute.getAttribute('aria-pressed') === 'true');
+  }
+}
+
+// Interaction: project category filters.
+const filterChips = [...window.document.querySelectorAll<HTMLButtonElement>('.filter-chip')];
+check('project filters render', filterChips.length === 4);
+const buildingChip = filterChips.find((chip) => (chip.textContent ?? '').includes('Smart buildings'));
+if (buildingChip) {
+  await act(async () => {
+    buildingChip.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  });
+  const remaining = window.document.querySelectorAll('.project').length;
+  check('filter narrows the list', remaining > 0 && remaining < 8);
+  check('filter is announced', buildingChip.getAttribute('aria-pressed') === 'true');
+  const allChip = filterChips.find((chip) => (chip.textContent ?? '').includes('All work'));
+  await act(async () => {
+    allChip?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  });
+  check('filter restores every project', window.document.querySelectorAll('.project').length === 8);
 }
 
 // Interaction: building level rows.
@@ -259,6 +285,11 @@ const badLinks = [...doc.querySelectorAll('a[href]')]
   .map((a) => a.getAttribute('href') ?? '')
   .filter((href) => /^https?:/.test(href) && !allowedHosts.some((host) => href.startsWith(`https://${host}/`)));
 if (badLinks.length) failures.push(`unexpected external links: ${badLinks.join(', ')}`);
+
+const cvLinks = [...doc.querySelectorAll<HTMLAnchorElement>('a[download]')].map((a) => a.getAttribute('href') ?? '');
+check('CV download is wired', cvLinks.length > 0);
+const missingCv = cvLinks.filter((href) => !existsSync(join(process.cwd(), 'public', href)));
+if (missingCv.length) failures.push(`missing CV file: ${missingCv.join(', ')}`);
 
 const missingImages = [...doc.querySelectorAll('img')]
   .map((img) => img.getAttribute('src') ?? '')

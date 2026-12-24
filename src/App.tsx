@@ -8,14 +8,13 @@ import Header from './components/Header';
 import Rails from './components/Rails';
 import Hero from './components/Hero';
 import BuildingSection from './components/BuildingSection';
-import GuideSection from './components/GuideSection';
 import Works from './components/Works';
 import SignalPath from './components/SignalPath';
 import Recognition from './components/Recognition';
 import Trajectory from './components/Trajectory';
 import About from './components/About';
 import Contact from './components/Contact';
-import Dock from './components/Dock';
+import NodeCompanion from './components/NodeCompanion';
 
 function SmoothScroll() {
   const { reduced } = useMotion();
@@ -64,7 +63,6 @@ export default function App() {
           <main id="main">
             <Hero />
             <BuildingSection />
-            <GuideSection />
             <Works />
             <SignalPath />
             <Recognition />
@@ -72,7 +70,7 @@ export default function App() {
             <About />
             <Contact />
           </main>
-          <Dock />
+          <NodeCompanion />
         </GuideProvider>
       </LightboxProvider>
     </MotionProvider>

@@ -10,7 +10,7 @@ export default function Recognition() {
       <div className="shell">
         <SectionHead
           id="recognition-title"
-          index="05 / RECOGNITION"
+          index="04 / RECOGNITION"
           title={
             <>
               First place,{' '}

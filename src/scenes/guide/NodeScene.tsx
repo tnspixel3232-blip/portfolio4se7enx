@@ -14,6 +14,8 @@ type Props = {
   pose: NodePose;
   className?: string;
   compact?: boolean;
+  /** Small companion framing: head and shoulders, lower cost. */
+  mini?: boolean;
 };
 
 function StaticNode() {
@@ -37,7 +39,7 @@ function StaticNode() {
   );
 }
 
-export default function NodeScene({ pose, className, compact = false }: Props) {
+export default function NodeScene({ pose, className, compact = false, mini = false }: Props) {
   const [webgl] = useState(() => hasWebGL());
   const isCompact = useIsCompact();
   const { ambient } = useMotion();
@@ -58,21 +60,25 @@ export default function NodeScene({ pose, className, compact = false }: Props) {
         <SceneLoader label="Loading NODE" />
       ) : (
         <Canvas
-          dpr={isCompact || compact ? [1, 1.4] : [1, 1.8]}
+          dpr={mini ? [1, 1.5] : isCompact || compact ? [1, 1.4] : [1, 1.8]}
           frameloop={inView && ambient ? 'always' : 'demand'}
-          camera={{ fov: 26, position: [0.62, 1.06, 3.9], near: 0.1, far: 20 }}
+          camera={
+            mini
+              ? { fov: 30, position: [0.34, 1.22, 2.15], near: 0.1, far: 20 }
+              : { fov: 26, position: [0.62, 1.06, 3.9], near: 0.1, far: 20 }
+          }
           gl={{ antialias: true, alpha: true }}
           onCreated={({ gl, camera }) => {
             gl.toneMapping = THREE.ACESFilmicToneMapping;
             gl.toneMappingExposure = 1.05;
             gl.setClearAlpha(0);
-            camera.lookAt(0, 0.8, 0);
+            camera.lookAt(0, mini ? 1.0 : 0.8, 0);
           }}
         >
           <StudioEnvironment />
           <ambientLight intensity={0.5} />
           <directionalLight position={[2, 4, 3]} intensity={2.6} color="#fffdf6" />
-          <directionalLight position={[-3, 2, -2]} intensity={1.1} color="#c9ccd0" />
+          <directionalLight position={[-3, 2, -2]} intensity={mini ? 1.6 : 1.1} color={mini ? '#8ea6ff' : '#c9ccd0'} />
           <pointLight position={[0, 1.4, 1.4]} intensity={1.4} distance={4} decay={2} />
           <NodeModel pose={pose} ambient={ambient && inView} />
         </Canvas>
