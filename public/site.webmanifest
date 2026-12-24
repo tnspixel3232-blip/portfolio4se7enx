@@ -1,14 +1,28 @@
 {
-  "name": "Abdelkhalek Mammeri — The Engineering World",
+  "name": "Abdelkhalek Mammeri \u2014 The Engineering World",
   "short_name": "AB40D",
-  "description": "An interactive engineering exhibition: smart buildings, embedded systems, IoT, digital twins and human–computer interaction.",
+  "description": "An interactive engineering exhibition: smart buildings, embedded systems, IoT, digital twins and human\u2013computer interaction.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080808",
-  "theme_color": "#080808",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }

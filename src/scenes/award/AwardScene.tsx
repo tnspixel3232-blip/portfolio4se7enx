@@ -14,9 +14,9 @@ function Emblem({ ambient }: { ambient: boolean }) {
 
   const materials = useMemo(
     () => ({
-      steel: new THREE.MeshStandardMaterial({ color: '#8e8e88', metalness: 1, roughness: 0.22 }),
-      dark: new THREE.MeshStandardMaterial({ color: '#1b1b1a', metalness: 0.95, roughness: 0.34 }),
-      bright: new THREE.MeshStandardMaterial({ color: '#e6e6e0', metalness: 1, roughness: 0.14 }),
+      steel: new THREE.MeshStandardMaterial({ color: '#9a8f78', metalness: 1, roughness: 0.26 }),
+      dark: new THREE.MeshStandardMaterial({ color: '#1b1a17', metalness: 0.95, roughness: 0.34 }),
+      bright: new THREE.MeshStandardMaterial({ color: '#e8d9b8', metalness: 1, roughness: 0.16 }),
     }),
     [],
   );
@@ -159,9 +159,9 @@ export default function AwardScene({ className }: { className?: string }) {
         >
           <StudioEnvironment />
           <ambientLight intensity={0.34} />
-          <spotLight position={[2.4, 3.4, 3.2]} angle={0.6} penumbra={0.9} intensity={9} color="#fffdf6" />
-          <directionalLight position={[-3, -1, 2]} intensity={0.9} color="#b9bcc0" />
-          <pointLight position={[0, -2, 1.5]} intensity={2.4} distance={7} decay={2} color="#ffffff" />
+          <spotLight position={[2.4, 3.4, 3.2]} angle={0.6} penumbra={0.9} intensity={9} color="#ffe9c4" />
+          <directionalLight position={[-3, -1, 2]} intensity={1.1} color="#7f96d8" />
+          <pointLight position={[0, -2, 1.5]} intensity={2.2} distance={7} decay={2} color="#fff6e6" />
           <Emblem ambient={ambient && inView} />
         </Canvas>
       )}

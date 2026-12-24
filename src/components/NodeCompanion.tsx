@@ -167,7 +167,7 @@ export default function NodeCompanion() {
                 <NodeScene pose={pose} className="companion__canvas" mini />
               </Suspense>
             </SceneBoundary>
-            <span className="companion__where">
+            <span className="companion__where" key={section}>
               <i aria-hidden="true" />
               {SECTION_LABELS[section] ?? 'THE ENGINEERING WORLD'}
             </span>
@@ -179,9 +179,20 @@ export default function NodeCompanion() {
           </p>
 
           <div className="companion__controls">
-            <button type="button" className="btn btn--solid btn--sm" onClick={() => (status === 'speaking' ? pause() : play())}>
-              {status === 'speaking' ? 'Pause' : status === 'paused' ? 'Resume' : 'Listen'}
-            </button>
+            {muted ? (
+              <button type="button" className="btn btn--solid btn--sm" onClick={toggleMute}>
+                Unmute
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--solid btn--sm"
+                onClick={() => (status === 'speaking' ? pause() : play())}
+                disabled={!supported}
+              >
+                {status === 'speaking' ? 'Pause' : status === 'paused' ? 'Resume' : supported ? 'Listen' : 'Captions only'}
+              </button>
+            )}
             <button type="button" className="btn btn--sm" onClick={stop} disabled={status === 'idle' && !narrating}>
               Stop
             </button>

@@ -1150,6 +1150,21 @@ html[data-motion='reduced'] .brand__dot {
   color: var(--grey);
 }
 
+.companion__where {
+  animation: where-in 0.5s var(--ease) both;
+}
+
+@keyframes where-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .companion__where i {
   width: 5px;
   height: 5px;
@@ -1305,6 +1320,7 @@ html[data-motion='reduced'] .brand__dot {
   }
 }
 
+html[data-motion='reduced'] .companion__where,
 html[data-motion='reduced'] .companion__panel,
 html[data-motion='reduced'] .companion__bubble,
 html[data-motion='reduced'] .companion__pulse {
