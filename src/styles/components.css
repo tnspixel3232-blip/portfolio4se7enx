@@ -1291,8 +1291,8 @@ html[data-motion='reduced'] .brand__dot {
 
 @media (max-width: 700px) {
   .companion {
-    right: 10px;
-    bottom: 10px;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
   }
 
   .companion__panel {

@@ -2431,7 +2431,7 @@ html[data-motion='reduced'] .rail__progress i {
 .scroll-top {
   position: fixed;
   left: 16px;
-  bottom: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 60;
   width: 40px;
   height: 40px;
