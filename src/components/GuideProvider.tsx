@@ -154,7 +154,10 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   }, [cancel]);
 
   const follow = useCallback(() => {
-    scrollToSection(chapterMode ? chapter.target : section);
+    const target = chapterMode ? chapter.target : section;
+    // A category filter can hide the requested project; fall back to the index.
+    const exists = typeof document !== 'undefined' && document.getElementById(target);
+    scrollToSection(exists ? target : 'works');
   }, [chapter.target, chapterMode, section]);
 
   const start = useCallback(() => {

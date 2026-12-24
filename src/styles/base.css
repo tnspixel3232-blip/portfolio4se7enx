@@ -248,6 +248,24 @@ canvas {
   border-top: 1px solid var(--line-soft);
 }
 
+/* A single warm hairline marks each new chapter without decorating the page. */
+.section::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(232, 182, 90, 0) 8%,
+    rgba(232, 182, 90, 0.22) 32%,
+    rgba(232, 182, 90, 0.06) 58%,
+    rgba(232, 182, 90, 0) 92%
+  );
+  pointer-events: none;
+}
+
 .section--flush {
   padding-block: 0;
 }

@@ -57,7 +57,7 @@ export default function About() {
                 loading="lazy"
                 decoding="async"
                 width={800}
-                height={1000}
+                height={800}
               />
               <figcaption>
                 <span>
