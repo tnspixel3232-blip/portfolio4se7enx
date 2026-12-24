@@ -1331,3 +1331,122 @@ body.is-locked .companion {
   opacity: 0;
   pointer-events: none;
 }
+
+/* ---------------- scene loading + static fallbacks ---------------- */
+
+.scene__fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 45%, rgba(232, 182, 90, 0.06), transparent 62%);
+  color: var(--grey);
+}
+
+.scene__fallback svg {
+  max-width: min(70%, 220px);
+  height: auto;
+  opacity: 0.9;
+}
+
+.scene__fallback .mono {
+  font-size: var(--t-micro);
+  letter-spacing: 0.2em;
+  color: var(--grey-dim);
+}
+
+.loader {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--grey-dim);
+}
+
+.loader__bar {
+  position: relative;
+  width: 132px;
+  height: 2px;
+  overflow: hidden;
+  background: var(--line-strong);
+}
+
+.loader__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transform: translateX(-100%);
+  animation: loader-sweep 1.5s var(--ease-io) infinite;
+}
+
+@keyframes loader-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Inline editorial note used in the About text. */
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0 4px 16px;
+  border-left: 1px solid rgba(232, 182, 90, 0.4);
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: var(--grey);
+}
+
+.note__label {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* NODE glyph eyes */
+.node-glyph__eye {
+  animation: node-blink 5.6s steps(1, end) infinite;
+  transform-origin: center;
+}
+
+.node-glyph[data-active='true'] .node-glyph__eye {
+  animation: node-talk 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes node-blink {
+  0%,
+  94%,
+  100% {
+    opacity: 1;
+  }
+  95%,
+  98% {
+    opacity: 0.18;
+  }
+}
+
+@keyframes node-talk {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.5);
+  }
+}
+
+html[data-motion='reduced'] .loader__bar::after,
+html[data-motion='reduced'] .node-glyph__eye {
+  animation: none;
+}
