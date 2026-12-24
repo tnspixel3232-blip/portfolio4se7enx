@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { useGuide } from './GuideProvider';
-import { Reveal, SectionHead, Arrow, Corners, SceneLoader } from './ui';
+import { Reveal, SectionHead, Arrow, Corners, SceneBoundary, SceneFallback, SceneLoader } from './ui';
 import { useMotion } from '../lib/motion';
 
 const NodeScene = lazy(() => import('../scenes/guide/NodeScene'));
@@ -41,9 +41,11 @@ export default function GuideSection() {
             <div className="guide__frame">
               <Corners />
               <div className="guide__canvas">
-                <Suspense fallback={<SceneLoader label="Loading NODE" className="scene__fallback" />}>
-                  <NodeScene pose={pose} />
-                </Suspense>
+                <SceneBoundary fallback={<SceneFallback label="Static view: NODE guide character" />}>
+                  <Suspense fallback={<SceneLoader label="Loading NODE" className="scene__fallback" />}>
+                    <NodeScene pose={pose} />
+                  </Suspense>
+                </SceneBoundary>
               </div>
               <div className="guide__hud" aria-hidden="true">
                 <span className="mono mono--bright">NODE — GUIDE UNIT 01</span>

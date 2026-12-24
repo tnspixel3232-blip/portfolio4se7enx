@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { Component, type CSSProperties, type ReactNode } from 'react';
 import { useInView } from '../hooks/useInView';
 import { useLightbox } from './Lightbox';
 import type { Shot } from '../data/projects';
@@ -134,6 +134,35 @@ export function SceneLoader({ label = 'Loading scene', className = 'scene__fallb
     <div className={className} aria-hidden="true">
       <span className="loader">
         <span className="loader__bar" />
+        {label}
+      </span>
+    </div>
+  );
+}
+
+
+/** Keeps a failed or unsupported 3D scene from taking down the page. */
+export class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    // The surrounding section keeps its HTML content; only the scene is replaced.
+    console.warn('[scene] falling back to static content:', error);
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+export function SceneFallback({ label, className = 'scene__fallback' }: { label: string; className?: string }) {
+  return (
+    <div className={className} role="img" aria-label={label}>
+      <span className="mono" style={{ letterSpacing: '0.2em', textTransform: 'uppercase' }}>
         {label}
       </span>
     </div>

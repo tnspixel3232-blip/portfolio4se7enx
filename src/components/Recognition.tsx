@@ -1,6 +1,6 @@
 import { achievements, credentials } from '../data/achievements';
 import { Suspense, lazy } from 'react';
-import { Reveal, SectionHead, Corners, SceneLoader } from './ui';
+import { Reveal, SectionHead, Corners, SceneBoundary, SceneFallback, SceneLoader } from './ui';
 
 const AwardScene = lazy(() => import('../scenes/award/AwardScene'));
 
@@ -35,9 +35,13 @@ export default function Recognition() {
           <Reveal>
             <div className="emblem">
               <Corners />
-              <Suspense fallback={<SceneLoader label="Loading emblem" className="emblem__canvas scene__fallback" />}>
-                <AwardScene className="emblem__canvas" />
-              </Suspense>
+              <SceneBoundary
+                fallback={<SceneFallback className="emblem__canvas scene__fallback" label="Static view: award emblem" />}
+              >
+                <Suspense fallback={<SceneLoader label="Loading emblem" className="emblem__canvas scene__fallback" />}>
+                  <AwardScene className="emblem__canvas" />
+                </Suspense>
+              </SceneBoundary>
               <div className="emblem__overlay">
                 <div className="emblem__top">
                   <span>SE7ENX</span>

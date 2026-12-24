@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import HandScene, { type HandGesture } from '../../scenes/hand/HandScene';
 import { useMotion } from '../../lib/motion';
+import { SceneBoundary, SceneFallback } from '../ui';
 
 const GESTURES: { id: HandGesture; label: string; note: string }[] = [
   { id: 'open', label: 'OPEN', note: 'Neutral hand — tracks your pointer.' },
@@ -28,7 +29,11 @@ export default function HandMedia() {
   return (
     <div className="handmedia">
       <div className="handmedia__stage">
-        <HandScene gesture={gesture} className="handmedia__canvas" />
+        <SceneBoundary
+          fallback={<SceneFallback className="handmedia__canvas scene__fallback" label="Static view: procedural hand model" />}
+        >
+          <HandScene gesture={gesture} className="handmedia__canvas" />
+        </SceneBoundary>
         <div className="handmedia__chips">
           <span className="v-chip" data-level="simulated">
             PORTFOLIO ILLUSTRATION

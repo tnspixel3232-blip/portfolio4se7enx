@@ -4,7 +4,7 @@ import { buildingLevels, site } from '../data/site';
 import { clamp, scrollToSection } from '../lib/scroll';
 import { useGuide } from './GuideProvider';
 import { useMotion } from '../lib/motion';
-import { Arrow, Corners, SceneLoader } from './ui';
+import { Arrow, Corners, SceneBoundary, SceneLoader } from './ui';
 
 const PHASES = [
   { label: 'ARRIVAL', text: 'Five levels held together. A building that reports what it is doing.' },
@@ -16,6 +16,29 @@ const PHASES = [
 export const SELECT_LEVEL_EVENT = 'ew:select-level';
 
 const BuildingCanvas = lazy(() => import('../scenes/building/BuildingScene'));
+
+/** Pure-SVG stand-in used only if the WebGL scene cannot start. */
+function HeroFallbackBuilding() {
+  return (
+    <div className="hero__canvas hero__fallback" role="img" aria-label="Diagram of the five-level smart building">
+      <svg viewBox="0 0 320 340" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((level) => {
+          const y = 250 - level * 38;
+          return (
+            <g key={level} stroke="rgba(245,245,242,0.34)" fill="rgba(245,245,242,0.035)" strokeWidth="1">
+              <polygon points={`100,${y - 32} 160,${y - 16} 100,${y} 40,${y - 16}`} />
+              <polygon points={`40,${y - 16} 100,${y} 100,${y + 14} 40,${y - 2}`} />
+              <polygon points={`100,${y} 160,${y - 16} 160,${y - 2} 100,${y + 14}`} />
+              <circle cx="128" cy={y - 6} r="1.7" fill="rgba(245,245,242,0.8)" stroke="none" />
+            </g>
+          );
+        })}
+        <path d="M100 94 V60" stroke="rgba(245,245,242,0.28)" strokeWidth="1" />
+        <circle cx="100" cy="56" r="2.4" fill="#f5f5f2" />
+      </svg>
+    </div>
+  );
+}
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -62,6 +85,9 @@ export default function Hero() {
   return (
     <section id="enter" className="hero" ref={sectionRef} aria-label="The engineering world — introduction">
       <div className="hero__sticky">
+        <SceneBoundary
+          fallback={<HeroFallbackBuilding />}
+        >
         <Suspense fallback={<SceneLoader label="Loading the building" className="hero__canvas scene__fallback" />}>
           <BuildingCanvas
             className="hero__canvas"
@@ -72,6 +98,7 @@ export default function Hero() {
             label="Monochrome five-level smart building: architectural cutaway with sensor nodes, signal paths and moving data particles"
           />
         </Suspense>
+        </SceneBoundary>
 
         <div className="hero__grid" aria-hidden="true">
           {Array.from({ length: 6 }, (_, index) => (
