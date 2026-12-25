@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * Original generative ambient soundtrack — Web Audio API, no audio files.
  * A slow, evolving pad + soft plucks with a feedback delay.
  * Never starts on page load: the visitor activates it themselves.
- * Choice is remembered in localStorage and re-armed on the first user gesture.
+ * Mute/volume are remembered in localStorage.
  */
 
 const STORAGE_KEY = 'se7enx-ambient-v1';
@@ -21,7 +21,7 @@ function readStored(): Stored {
     if (raw) {
       const p = JSON.parse(raw) as Partial<Stored>;
       return {
-        playing: Boolean(p.playing),
+        playing: false, // sound always starts fresh (user gesture)
         muted: Boolean(p.muted),
         volume:
           typeof p.volume === 'number' && isFinite(p.volume)
@@ -186,13 +186,12 @@ export interface AmbientMusic {
 }
 
 export function useAmbientMusic(): AmbientMusic {
+  // Volume/mute are remembered; sound always starts only on explicit play.
   const stored = useRef(readStored()).current;
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(stored.muted);
   const [volume, setVolume] = useState(stored.volume);
   const engineRef = useRef<Engine | null>(null);
-  const desiredRef = useRef(stored.playing); // user's stored intent
-  const [armed, setArmed] = useState(false);
 
   const gainFor = useCallback(
     (vol: number, isMuted: boolean) => {
@@ -215,7 +214,6 @@ export function useAmbientMusic(): AmbientMusic {
     engine.master.gain.setValueAtTime(0.0001, ctx.currentTime);
     engine.master.gain.linearRampToValueAtTime(Math.max(target, 0.0001), ctx.currentTime + 1.6);
     setPlaying(true);
-    setArmed(true);
   }, [volume, muted, gainFor]);
 
   const stop = useCallback(() => {
@@ -223,7 +221,6 @@ export function useAmbientMusic(): AmbientMusic {
     engineRef.current = null;
     if (engine) stopEngine(engine);
     setPlaying(false);
-    setArmed(false);
   }, []);
 
   // Apply volume/mute changes live
@@ -249,26 +246,6 @@ export function useAmbientMusic(): AmbientMusic {
     }
   }, [playing, muted, volume]);
 
-  // If the user previously enabled music, re-arm it on their first gesture
-  // (browsers will not allow audio without a user gesture).
-  useEffect(() => {
-    if (!desiredRef.current) return;
-    if (armed) return;
-    const startOnce = () => {
-      desiredRef.current = true;
-      start();
-      cleanup();
-    };
-    const cleanup = () => {
-      window.removeEventListener('pointerdown', startOnce);
-      window.removeEventListener('keydown', startOnce);
-    };
-    window.addEventListener('pointerdown', startOnce);
-    window.addEventListener('keydown', startOnce);
-    return cleanup;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [armed, start]);
-
   // Cleanup on unmount
   useEffect(() => {
     return () => {
@@ -279,13 +256,12 @@ export function useAmbientMusic(): AmbientMusic {
   }, []);
 
   const toggle = useCallback(() => {
-    desiredRef.current = !desiredRef.current;
-    if (desiredRef.current) {
-      start();
-    } else {
+    if (playing) {
       stop();
+    } else {
+      start();
     }
-  }, [start, stop]);
+  }, [start, stop, playing]);
 
   return {
     playing,
