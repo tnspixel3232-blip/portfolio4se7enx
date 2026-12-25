@@ -1,13 +1,8 @@
 import Reveal from './Reveal';
-import Se7enxScene from './Se7enxScene';
-import SceneBoundary from './SceneBoundary';
 import { SE7ENX_URL, GITHUB_URL } from '../data/content';
-import { useReducedMotion } from '../hooks/useReducedMotion';
 import { ArrowRight } from './icons';
 
 export default function Se7enxSection() {
-  const reducedMotion = useReducedMotion();
-
   return (
     <section id="se7enx" className="section" aria-label="SE7ENX project">
       <div className="container">
@@ -59,15 +54,40 @@ export default function Se7enxSection() {
           </div>
 
           <Reveal delay={200} className="se7enx-visual">
-            <div className="se7enx-scene-frame">
-              <span className="corner tl" aria-hidden="true" />
-              <span className="corner tr" aria-hidden="true" />
-              <span className="corner bl" aria-hidden="true" />
-              <span className="corner br" aria-hidden="true" />
-              <SceneBoundary>
-                <Se7enxScene reducedMotion={reducedMotion} />
-              </SceneBoundary>
-            </div>
+            <figure className="se7enx-figure">
+              <a
+                className="se7enx-frame"
+                href={SE7ENX_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="SE7ENX"
+                aria-label="SE7ENX — open the live community preview in a new tab"
+              >
+                <span className="corner tl" aria-hidden="true" />
+                <span className="corner tr" aria-hidden="true" />
+                <span className="corner bl" aria-hidden="true" />
+                <span className="corner br" aria-hidden="true" />
+                <img
+                  src="./se7enx-building.jpg"
+                  alt="Black and white photograph of a modern glass skyscraper — the SE7ENX smart building concept"
+                  width={1600}
+                  height={2133}
+                  loading="eager"
+                  decoding="async"
+                />
+              </a>
+              <figcaption className="se7enx-caption">
+                <a
+                  className="text-link is-ghost se7enx-caption-link"
+                  href={SE7ENX_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="SE7ENX"
+                >
+                  SE7ENX
+                </a>
+              </figcaption>
+            </figure>
           </Reveal>
         </div>
       </div>

@@ -24,7 +24,6 @@ export default function App() {
   return (
     <>
       <TechBackground reducedMotion={reducedMotion} />
-      <div className="bg-veil" aria-hidden="true" />
       <Loader done={loaded} />
       <Navbar />
       <main className={loaded ? 'is-loaded' : ''}>
