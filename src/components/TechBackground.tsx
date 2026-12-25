@@ -450,12 +450,50 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
       }
     };
 
+    const drawAtmosphere = () => {
+      ctx.save();
+      // faint sky gradient — depth at the top
+      const sky = ctx.createLinearGradient(0, 0, 0, height);
+      sky.addColorStop(0, 'rgba(6,6,6,0.85)');
+      sky.addColorStop(0.42, 'rgba(6,6,6,0.25)');
+      sky.addColorStop(1, 'rgba(6,6,6,0)');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, height);
+
+      // soft moon glow — small, off-center, cinematic
+      const moonX = width * 0.78;
+      const moonY = height * 0.14;
+      const moon = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, Math.min(width, height) * 0.34);
+      moon.addColorStop(0, 'rgba(255,255,255,0.085)');
+      moon.addColorStop(0.42, 'rgba(255,255,255,0.028)');
+      moon.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = moon;
+      ctx.fillRect(0, 0, width, height);
+
+      // air haze — a thin horizontal band just above the horizon
+      const haze = ctx.createLinearGradient(0, height * 0.36, 0, height * 0.62);
+      haze.addColorStop(0, 'rgba(255,255,255,0)');
+      haze.addColorStop(0.55, 'rgba(255,255,255,0.022)');
+      haze.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, 0, width, height);
+
+      // city glow — soft light scatter rising from the horizon
+      const glow = ctx.createRadialGradient(width * 0.5, height * 0.94, 0, width * 0.5, height * 0.94, height * 0.62);
+      glow.addColorStop(0, 'rgba(255,255,255,0.075)');
+      glow.addColorStop(0.45, 'rgba(255,255,255,0.022)');
+      glow.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    };
+
     const drawMist = () => {
       ctx.save();
-      const grad = ctx.createLinearGradient(0, height * 0.6, 0, height);
+      const grad = ctx.createLinearGradient(0, height * 0.62, 0, height);
       grad.addColorStop(0, 'rgba(6,6,6,0)');
-      grad.addColorStop(0.55, 'rgba(6,6,6,0.16)');
-      grad.addColorStop(1, 'rgba(6,6,6,0.42)');
+      grad.addColorStop(0.55, 'rgba(6,6,6,0.14)');
+      grad.addColorStop(1, 'rgba(6,6,6,0.4)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
       ctx.restore();
@@ -464,6 +502,7 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
     const draw = (time: number, animate: boolean) => {
       if (!scene) return;
       ctx.clearRect(0, 0, width, height);
+      drawAtmosphere();
       for (const t of scene.far) drawTower(t, time, false);
       for (const t of scene.mid) drawTower(t, time, animate);
       drawConnectors(time);

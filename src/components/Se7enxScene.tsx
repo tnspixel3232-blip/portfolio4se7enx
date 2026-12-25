@@ -74,7 +74,7 @@ function SmartBuilding({ reducedMotion }: { reducedMotion: boolean }) {
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
-    if (!reducedMotion && group.current) group.current.rotation.y = t * 0.14;
+    if (!reducedMotion && group.current) group.current.rotation.y = t * 0.1;
     if (!reducedMotion && glowRef.current) {
       (glowRef.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.6 + Math.sin(t * 3) * 1.2;
     }
@@ -89,6 +89,12 @@ function SmartBuilding({ reducedMotion }: { reducedMotion: boolean }) {
 
   return (
     <group ref={group}>
+      {/* ground glow — soft pool of light under the tower */}
+      <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[2.9, 48]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.045} toneMapped={false} />
+      </mesh>
+
       {/* base */}
       <mesh position={[0, 0.06, 0]}>
         <boxGeometry args={[2.9, 0.12, 2.3]} />
@@ -277,6 +283,7 @@ export default function Se7enxScene({ reducedMotion }: { reducedMotion: boolean 
       onCreated={({ gl }) => gl.setClearColor('#000000', 0)}
       aria-label="Abstract 3D visualization of the SE7ENX smart-building concept"
     >
+      <fog attach="fog" args={['#060606', 9, 19]} />
       <ambientLight intensity={0.55} />
       <hemisphereLight args={['#ffffff', '#0a0a0a', 0.5]} />
       <directionalLight position={[6, 9, 6]} intensity={2.1} color="#ffffff" />
