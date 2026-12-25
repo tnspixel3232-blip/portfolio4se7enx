@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 
 /* ============================================================
-   Architectural background — an abstract city shifting slowly
-   behind the whole page. Canvas 2D, seeded, depth-layered.
-   Elegant wireframe towers, illuminated windows, travelling light
-   on outlines, faint connectors, slow-drifting particles.
-   Fully static frame when reduced motion is preferred.
+   Living architectural background.
+   Depth-layered abstract cityscape — far skyline, mid towers with
+   breathing lit windows, near silhouettes, travelling light on the
+   featured outline, faint elevated connectors with pulses, and slow
+   ambient dust. Canvas 2D, seeded, parallaxed on fine pointers.
+   Static frame when reduced motion is preferred.
    ============================================================ */
 
 /* ---------- seeded random ---------- */
@@ -18,45 +19,25 @@ function seeded(seed: number) {
 }
 
 /* ---------- scene model ---------- */
-interface WindowsSpec {
-  cols: number;
-  rows: number;
-  lit: { col: number; row: number; phase: number; speed: number }[];
-}
+interface WindowLit { col: number; row: number; phase: number; speed: number }
 
 interface TowerSpec {
-  x: number; // center x (px, pre-parallax)
-  w: number; // px
-  h: number; // px
-  top: number; // py — bottom - h
+  x: number; // center x (px)
+  w: number;
+  h: number;
+  top: number; // px — bottom edge is height (anchored to the bottom)
   alpha: number;
-  parallax: number; // px factor for x/y parallax
-  steps: number; // setback steps (stacked boxes)
+  parallax: number;
+  steps: number;
   antenna: boolean;
   beacon: boolean;
-  litRatio: number; // fraction of lit windows
   phase: number;
-  windows: WindowsSpec | null;
-  near: boolean; // foreground silhouette
+  windows: { cols: number; rows: number; lit: WindowLit[] } | null;
+  near: boolean;
 }
 
-interface ConnectorSpec {
-  a: number; // tower index
-  b: number;
-  yFrac: number; // height fraction along the taller tower
-  alpha: number;
-}
-
-interface ParticleSpec {
-  x: number;
-  y: number;
-  size: number;
-  alpha: number;
-  vy: number;
-  vx: number;
-  phase: number;
-  parallax: number;
-}
+interface ConnectorSpec { a: number; b: number; yFrac: number; alpha: number }
+interface ParticleSpec { x: number; y: number; size: number; alpha: number; vx: number; vy: number; phase: number; parallax: number }
 
 interface SceneState {
   far: TowerSpec[];
@@ -64,27 +45,7 @@ interface SceneState {
   near: TowerSpec[];
   connectors: ConnectorSpec[];
   particles: ParticleSpec[];
-  featured: number; // index into mid (or -1)
-  featuredPath: { x: number; y: number; len: number; }[] | null;
-  featuredLen: number;
-}
-
-function towerPath(t: TowerSpec): { x: number; y: number }[] {
-  // Perimeter: bottom-left -> top-left -> antenna -> top-right -> bottom-right
-  const left = t.x - t.w / 2;
-  const right = t.x + t.w / 2;
-  const topY = t.top;
-  const bottomY = t.top + t.h;
-  const pts: { x: number; y: number }[] = [
-    { x: left, y: bottomY },
-    { x: left, y: topY },
-  ];
-  if (t.antenna) {
-    const ax = t.x + (t.w * 0.16);
-    pts.push({ x: ax, y: topY }, { x: ax, y: topY - t.h * 0.14 });
-  }
-  pts.push({ x: right, y: topY }, { x: right, y: bottomY });
-  return pts;
+  featured: number;
 }
 
 function buildScene(width: number, height: number, rr: () => number): SceneState {
@@ -93,58 +54,53 @@ function buildScene(width: number, height: number, rr: () => number): SceneState
 
   /* ---- far skyline ---- */
   const far: TowerSpec[] = [];
-  const farCount = isSmall ? 12 : 22;
+  const farCount = isSmall ? 13 : 24;
   for (let i = 0; i < farCount; i++) {
-    const w = 24 + rr() * 46;
-    const h = height * (0.08 + rr() * 0.18);
+    const w = 22 + rr() * 46;
+    const h = height * (0.1 + rr() * 0.16);
     far.push({
-      x: -30 + (width + 60) * (i / Math.max(1, farCount - 1)) + (rr() - 0.5) * 30,
+      x: -30 + (width + 60) * (i / Math.max(1, farCount - 1)) + (rr() - 0.5) * 34,
       w,
       h,
       top: bottom - h,
-      alpha: 0.05 + rr() * 0.035,
-      parallax: 6 + rr() * 4,
+      alpha: 0.09 + rr() * 0.045,
+      parallax: 7 + rr() * 4,
       steps: 0,
       antenna: false,
       beacon: false,
-      litRatio: 0,
       phase: rr() * Math.PI * 2,
       windows: null,
       near: false,
     });
   }
 
-  /* ---- mid towers: the architectural backbone ---- */
+  /* ---- mid towers: the backbone with lit windows ---- */
   const mid: TowerSpec[] = [];
   const midCount = isSmall ? 5 : 8;
   for (let i = 0; i < midCount; i++) {
-    const w = 46 + rr() * 74;
-    const h = height * (0.22 + rr() * 0.27);
-    const x = width * (0.06 + (i / Math.max(1, midCount - 1)) * 0.88) + (rr() - 0.5) * (width * 0.09);
+    const w = 44 + rr() * 78;
+    const h = height * (0.24 + rr() * 0.26);
+    const x = width * (0.07 + (i / Math.max(1, midCount - 1)) * 0.86) + (rr() - 0.5) * (width * 0.1);
     const steps = rr() > 0.45 ? 2 : 1;
-    const litRatio = 0.1 + rr() * 0.16;
-    const cols = Math.max(2, Math.floor(w / 14));
-    const rows = Math.max(4, Math.floor(h / 26));
-    // lit windows
-    const lit: WindowsSpec['lit'] = [];
+    const cols = Math.max(2, Math.floor(w / 17));
+    const rows = Math.max(4, Math.floor(h / 24));
+    const lit: WindowLit[] = [];
+    const litRatio = 0.13 + rr() * 0.13;
     for (let c = 0; c < cols; c++) {
       for (let r = 0; r < rows; r++) {
         if (rr() < litRatio) {
-          lit.push({ col: c, row: r, phase: rr() * Math.PI * 2, speed: 0.35 + rr() * 0.85 });
+          lit.push({ col: c, row: r, phase: rr() * Math.PI * 2, speed: 0.5 + rr() * 1.15 });
         }
       }
     }
     mid.push({
-      x,
-      w,
-      h,
+      x, w, h,
       top: bottom - h,
-      alpha: 0.09 + rr() * 0.075,
-      parallax: 16 + rr() * 10,
+      alpha: 0.15 + rr() * 0.085,
+      parallax: 18 + rr() * 9,
       steps,
-      antenna: rr() > 0.55,
-      beacon: rr() > 0.62,
-      litRatio,
+      antenna: rr() > 0.5,
+      beacon: rr() > 0.55,
       phase: rr() * Math.PI * 2,
       windows: { cols, rows, lit },
       near: false,
@@ -153,64 +109,62 @@ function buildScene(width: number, height: number, rr: () => number): SceneState
 
   /* ---- near silhouettes at the corners ---- */
   const near: TowerSpec[] = [];
+  const nearXs = isSmall ? [-0.13, 1.05] : [-0.11, 0.46, 1.13];
   const nearCount = isSmall ? 2 : 3;
-  const nearXs = isSmall ? [-0.14, 1.02] : [-0.1, 0.5, 1.12];
   for (let i = 0; i < nearCount; i++) {
-    const w = 90 + rr() * 110;
-    const h = height * (0.5 + rr() * 0.3);
+    const w = 100 + rr() * 120;
+    const h = height * (0.46 + rr() * 0.3);
     near.push({
       x: width * nearXs[i % nearXs.length],
-      w,
-      h,
+      w, h,
       top: bottom - h,
-      alpha: 0.05 + rr() * 0.028,
-      parallax: 34 + rr() * 22,
+      alpha: 0.06 + rr() * 0.035,
+      parallax: 38 + rr() * 22,
       steps: 0,
       antenna: false,
       beacon: false,
-      litRatio: 0,
       phase: rr() * Math.PI * 2,
       windows: null,
       near: true,
     });
   }
 
-  /* ---- connectors: faint elevated lines between mid towers ---- */
+  /* ---- connectors ---- */
   const connectors: ConnectorSpec[] = [];
-  const connectorCandidate = mid.filter((_t, i) => i % 2 === 0);
-  for (let i = 0; i < connectorCandidate.length - 1; i++) {
-    if (rr() > 0.62) continue;
-    const a = connectorCandidate[i];
-    const b = connectorCandidate[i + 1];
-    if (Math.abs(a.x - b.x) < 130) continue;
+  const midEven = mid.filter((_t, i) => i % 2 === 0);
+  for (let i = 0; i < midEven.length - 1; i++) {
+    if (rr() > 0.68) continue;
+    const a = midEven[i];
+    const b = midEven[i + 1];
+    if (Math.abs(a.x - b.x) < 120) continue;
     connectors.push({
       a: mid.indexOf(a),
       b: mid.indexOf(b),
-      yFrac: 0.28 + rr() * 0.42,
-      alpha: 0.05 + rr() * 0.035,
+      yFrac: 0.3 + rr() * 0.38,
+      alpha: 0.1 + rr() * 0.05,
     });
   }
 
-  /* ---- slow dust particles ---- */
+  /* ---- ambient particles ---- */
   const particles: ParticleSpec[] = [];
-  const pCount = isSmall ? 26 : 48;
+  const pCount = isSmall ? 40 : 86;
   for (let i = 0; i < pCount; i++) {
     particles.push({
       x: rr() * width,
-      y: height * 0.12 + rr() * height * 0.85,
-      size: 0.5 + rr() * 1.3,
-      alpha: 0.05 + rr() * 0.14,
-      vy: -(0.045 + rr() * 0.1),
-      vx: (rr() - 0.5) * 0.09,
+      y: height * 0.08 + rr() * height * 0.88,
+      size: 0.9 + rr() * 1.6,
+      alpha: 0.14 + rr() * 0.18,
+      vx: (rr() - 0.5) * 0.12,
+      vy: -(0.05 + rr() * 0.12),
       phase: rr() * Math.PI * 2,
-      parallax: 10 + rr() * 10,
+      parallax: 11 + rr() * 11,
     });
   }
 
-  /* ---- featured tower: the one that carries travelling light ---- */
-  const featured = mid.length ? Math.floor(mid.length * 0.38) : -1;
+  /* ---- featured tower ---- */
+  const featured = mid.length ? Math.floor(mid.length * 0.4) : -1;
 
-  return { far, mid, near, connectors, particles, featured, featuredPath: null, featuredLen: 0 };
+  return { far, mid, near, connectors, particles, featured };
 }
 
 /* ============================================================
@@ -232,7 +186,7 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
     let running = true;
     let scene: SceneState | null = null;
 
-    // pointer parallax state (lerped)
+    // pointer parallax state (lerped) — fine pointers only
     let targetPX = 0.5;
     let targetPY = 0.5;
     let curPX = 0.5;
@@ -241,6 +195,7 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
 
     const offX = (p: number) => (curPX - 0.5) * p;
     const offY = (p: number) => (curPY - 0.5) * p * 0.45;
+    const breatheY = (phase: number, amp: number, time: number) => Math.sin(time * 0.00082 + phase) * amp;
 
     const onPointerMove = (e: PointerEvent) => {
       targetPX = e.clientX / Math.max(1, width);
@@ -248,27 +203,22 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
     };
 
     /* ---- drawing primitives ---- */
-
-    const drawTower = (t: TowerSpec, time: number, isForeground: boolean) => {
-      if (!t) return;
+    const drawTower = (t: TowerSpec, time: number, animate: boolean) => {
       const ox = offX(t.parallax);
-      const oy = offY(t.parallax);
+      const amp = t.near ? 6 : 5;
+      const oy = offY(t.parallax) + (animate ? breatheY(t.phase, amp, time) : 0);
       const left = t.x - t.w / 2 + ox;
       const right = t.x + t.w / 2 + ox;
       const topY = t.top + oy;
       const bottomY = topY + t.h;
-      const baseAlpha = t.alpha;
 
       ctx.save();
-      // body outline
-      ctx.strokeStyle = `rgba(255,255,255,${baseAlpha.toFixed(3)})`;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(left, topY, t.w, t.h);
-
-      // setback steps — stacked caps
+      // setback steps — stacked caps on the top
       if (t.steps > 1) {
-        const capH = Math.min(t.h * 0.14, 30);
-        const capW = t.w * 0.62;
+        const capH = Math.min(t.h * 0.14, 32);
+        const capW = t.w * 0.64;
+        ctx.strokeStyle = `rgba(255,255,255,${t.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.2;
         ctx.strokeRect(t.x - capW / 2 + ox, topY - capH, capW, capH);
         if (t.steps > 2) {
           const cap2W = t.w * 0.42;
@@ -277,9 +227,15 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
         }
       }
 
-      // grid lines — faint horizontal bands
-      ctx.strokeStyle = `rgba(255,255,255,${(baseAlpha * 0.55).toFixed(3)})`;
-      const band = Math.max(26, t.h / 11);
+      // body outline
+      ctx.strokeStyle = `rgba(255,255,255,${t.alpha.toFixed(3)})`;
+      ctx.lineWidth = t.near ? 1.1 : 1.25;
+      ctx.strokeRect(left, topY, t.w, t.h);
+
+      // faint horizontal bands
+      ctx.strokeStyle = `rgba(255,255,255,${(t.alpha * 0.42).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      const band = Math.max(28, t.h / 11);
       ctx.beginPath();
       for (let y = topY + band; y < bottomY - 4; y += band) {
         ctx.moveTo(left + 3, y);
@@ -287,17 +243,17 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
       }
       ctx.stroke();
 
-      // illuminated windows — soft breathing
+      // illuminated windows — breathing glow
       if (t.windows) {
-        const winW = 3.4;
-        const winH = 3.4;
-        const winGapX = t.w / t.windows.cols;
-        const winGapY = t.h / t.windows.rows;
+        const winW = 4.2;
+        const winH = 4.2;
+        const gapX = t.w / t.windows.cols;
+        const gapY = t.h / t.windows.rows;
         for (const w of t.windows.lit) {
-          const wx = left + (w.col + 0.5) * winGapX - winW / 2;
-          const wy = topY + (w.row + 0.5) * winGapY - winH / 2;
-          const breathe = 0.5 + 0.5 * Math.sin(time * 0.0016 * w.speed + w.phase);
-          const a = 0.16 + 0.62 * breathe * (isForeground ? 0.55 : 1);
+          const wx = left + (w.col + 0.5) * gapX - winW / 2;
+          const wy = topY + (w.row + 0.5) * gapY - winH / 2;
+          const breathe = Math.sin(time * 0.0021 * w.speed + w.phase);
+          const a = 0.32 + 0.58 * (0.5 + 0.5 * breathe);
           ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
           ctx.fillRect(wx, wy, winW, winH);
         }
@@ -305,22 +261,29 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
 
       // antenna + beacon
       if (t.antenna) {
-        const ax = t.x + t.w * 0.16 + ox;
-        ctx.strokeStyle = `rgba(255,255,255,${(baseAlpha * 1.4).toFixed(3)})`;
+        const ax = t.x + t.w * 0.14 + ox;
+        ctx.strokeStyle = `rgba(255,255,255,${(t.alpha * 1.5).toFixed(3)})`;
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(ax, topY);
-        ctx.lineTo(ax, topY - t.h * 0.14);
+        ctx.lineTo(ax, topY - t.h * 0.16);
         ctx.stroke();
       }
       if (t.beacon) {
-        const bx = t.x + t.w * 0.16 + ox;
-        const by = topY - t.h * 0.14;
-        const blink = Math.sin(time * 0.0022 + t.phase);
-        const a = blink > 0.25 ? 0.85 : 0.14;
+        const bx = t.x + t.w * 0.14 + ox;
+        const by = topY - t.h * 0.16;
+        const blink = Math.sin(time * 0.0024 + t.phase);
+        const a = blink > 0.3 ? 0.95 : 0.16;
         ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(bx, by - 1.5, 1.5, 0, Math.PI * 2);
+        ctx.arc(bx, by - 1.6, 1.8, 0, Math.PI * 2);
         ctx.fill();
+        if (blink > 0.3) {
+          ctx.fillStyle = 'rgba(255,255,255,0.2)';
+          ctx.beginPath();
+          ctx.arc(bx, by - 1.6, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.restore();
     };
@@ -335,39 +298,43 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
         const yBase = Math.min(a.top + a.h * c.yFrac, b.top + b.h * c.yFrac);
         const ax = a.x + offX(a.parallax);
         const bx = b.x + offX(b.parallax);
-        const oyA = offY(a.parallax);
-        const oyB = offY(b.parallax);
+        const oyA = offY(a.parallax) + breatheY(a.phase, 5, time);
+        const oyB = offY(b.parallax) + breatheY(b.phase, 5, time);
         const left = Math.min(ax, bx);
         const right = Math.max(ax, bx);
+        const fy = (ax === left ? oyA : oyB);
+        const ny = (ax === right ? oyA : oyB);
+        const topLine = yBase + fy;
+        const botLine = yBase + ny;
         ctx.strokeStyle = `rgba(255,255,255,${c.alpha.toFixed(3)})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(left, yBase + oyA);
-        ctx.lineTo(right, yBase + oyB);
+        ctx.moveTo(left, topLine);
+        ctx.lineTo(right, botLine);
         ctx.stroke();
 
-        // travelling pulse — soft line of light across the connection
-        const len = Math.hypot(right - left, (yBase + oyB) - (yBase + oyA));
-        const t = (time * 0.00016 + c.yFrac * 3.1) % 1;
-        const px = left + (right - left) * t;
-        const py = (yBase + oyA) + ((yBase + oyB) - (yBase + oyA)) * t;
+        // travelling pulse — a small comet of light
+        const len = Math.hypot(right - left, botLine - topLine);
+        const t = (time * 0.00022 + c.yFrac * 3.7) % 1;
         const fade = Math.sin(t * Math.PI);
-        const trailLen = Math.min(len * 0.22, 120);
+        const px = left + (right - left) * t;
+        const py = topLine + (botLine - topLine) * t;
+        const trailLen = Math.min(len * 0.26, 190);
         const trailT = Math.max(0, t - trailLen / Math.max(1, len));
         const tx = left + (right - left) * trailT;
-        const ty = (yBase + oyA) + ((yBase + oyB) - (yBase + oyA)) * trailT;
+        const ty = topLine + (botLine - topLine) * trailT;
         const grad = ctx.createLinearGradient(tx, ty, px, py);
         grad.addColorStop(0, 'rgba(255,255,255,0)');
-        grad.addColorStop(1, `rgba(255,255,255,${(0.5 * fade).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(255,255,255,${(0.62 * fade).toFixed(3)})`);
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(tx, ty);
         ctx.lineTo(px, py);
         ctx.stroke();
-        ctx.fillStyle = `rgba(255,255,255,${(0.75 * fade).toFixed(3)})`;
+        ctx.fillStyle = `rgba(255,255,255,${(0.9 * fade).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+        ctx.arc(px, py, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -377,7 +344,7 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
       if (!scene) return;
       ctx.save();
       for (const p of scene.particles) {
-        const twinkle = 0.6 + 0.4 * Math.sin(time * 0.0013 + p.phase);
+        const twinkle = 0.62 + 0.38 * Math.sin(time * 0.0015 + p.phase);
         const ox = offX(p.parallax);
         const oy = offY(p.parallax);
         ctx.fillStyle = `rgba(255,255,255,${(p.alpha * twinkle).toFixed(3)})`;
@@ -388,29 +355,28 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
       ctx.restore();
     };
 
-    const drawMist = () => {
-      ctx.save();
-      const grad = ctx.createLinearGradient(0, height * 0.62, 0, height);
-      grad.addColorStop(0, 'rgba(6,6,6,0)');
-      grad.addColorStop(0.55, 'rgba(6,6,6,0.18)');
-      grad.addColorStop(1, 'rgba(6,6,6,0.55)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
-      ctx.restore();
-    };
-
     const drawFeaturedLight = (time: number) => {
       if (!scene) return;
       const t = scene.mid[scene.featured];
       if (!t) return;
       const ox = offX(t.parallax);
-      const oy = offY(t.parallax);
-      // perimeter points (same as towerPath, with offset)
-      const pts = towerPath(t);
-      for (let i = 0; i < pts.length; i++) {
-        pts[i] = { x: pts[i].x + ox, y: pts[i].y + oy };
+      const oy = offY(t.parallax) + breatheY(t.phase, 5, time);
+      // perimeter points: bottom-left -> top-left -> antenna -> top-right -> bottom-right
+      const left = t.x - t.w / 2 + ox;
+      const right = t.x + t.w / 2 + ox;
+      const topY = t.top + oy;
+      const bottomY = height + 2 + oy;
+      const pts: { x: number; y: number }[] = [
+        { x: left, y: bottomY },
+        { x: left, y: topY },
+      ];
+      if (t.antenna) {
+        const ax = t.x + t.w * 0.14 + ox;
+        pts.push({ x: ax, y: topY }, { x: ax, y: topY - t.h * 0.16 });
       }
-      // accumulate lengths
+      pts.push({ x: right, y: topY }, { x: right, y: bottomY });
+
+      // perimeter walk
       const segLengths: number[] = [];
       let total = 0;
       for (let i = 1; i < pts.length; i++) {
@@ -419,15 +385,14 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
         total += seg;
       }
       if (total === 0) return;
-      const lastX = pts[pts.length - 1].x;
-      const lastY = pts[pts.length - 1].y;
-      // traveling head along perimeter (~9s loop)
-      const cycle = 9000;
-      const tPos = (((time % cycle) + cycle) % cycle) / cycle * total;
-      // find current position along perimeter
+
+      const cycle = 8500;
+      const tPos = ((((time % cycle) + cycle) % cycle) / cycle) * total;
+
+      // current head position
       let acc = 0;
-      let headX = lastX;
-      let headY = lastY;
+      let headX = pts[pts.length - 1].x;
+      let headY = pts[pts.length - 1].y;
       for (let i = 0; i < segLengths.length; i++) {
         const seg = segLengths[i];
         if (tPos >= acc && tPos <= acc + seg) {
@@ -438,91 +403,93 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
         }
         acc += seg;
       }
-      // trail of light behind head (30% of perimeter)
-      const trailLen = Math.min(total * 0.32, 260);
+
+      // trail: last ~34% of the perimeter behind the head
+      const trailLen = Math.min(total * 0.34, 330);
       const trailStart = Math.max(0, tPos - trailLen);
       const trailPts: { x: number; y: number }[] = [];
-      // sample the perimeter from trailStart to tPos
-      const step = Math.max(2, Math.floor((tPos - trailStart) / 14));
-      for (let d = trailStart; d <= tPos; d += Math.max(3, step)) {
-        let acc = 0;
+      const step = Math.max(3, Math.floor((tPos - trailStart) / 26));
+      for (let d = trailStart; d <= tPos; d += step) {
+        let a2 = 0;
         for (let i = 0; i < segLengths.length; i++) {
           const seg = segLengths[i];
-          if (d >= acc && d <= acc + seg) {
-            const frac = (d - acc) / seg;
+          if (d >= a2 && d <= a2 + seg) {
+            const frac = (d - a2) / seg;
             trailPts.push({
               x: pts[i].x + (pts[i + 1].x - pts[i].x) * frac,
               y: pts[i].y + (pts[i + 1].y - pts[i].y) * frac,
             });
             break;
           }
-          acc += seg;
+          a2 += seg;
         }
       }
-      if (trailPts.length < 2) return;
-      ctx.save();
-      for (let i = 1; i < trailPts.length; i++) {
-        const p0 = trailPts[i - 1];
-        const p1 = trailPts[i];
-        const frac = i / trailPts.length;
-        ctx.strokeStyle = `rgba(255,255,255,${(frac * 0.5).toFixed(3)})`;
-        ctx.lineWidth = 1.4;
+
+      if (trailPts.length >= 2) {
+        ctx.save();
+        for (let i = 1; i < trailPts.length; i++) {
+          const p0 = trailPts[i - 1];
+          const p1 = trailPts[i];
+          const frac = i / trailPts.length;
+          ctx.strokeStyle = `rgba(255,255,255,${(0.12 + 0.72 * frac).toFixed(3)})`;
+          ctx.lineWidth = 1.6 + 1.4 * frac;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
         ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y);
-        ctx.lineTo(p1.x, p1.y);
-        ctx.stroke();
+        ctx.arc(headX, headY, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.26)';
+        ctx.beginPath();
+        ctx.arc(headX, headY, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
-      // bright head
-      ctx.fillStyle = 'rgba(255,255,255,0.95)';
-      ctx.beginPath();
-      ctx.arc(headX, headY, 2.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      ctx.beginPath();
-      ctx.arc(headX, headY, 6.5, 0, Math.PI * 2);
-      ctx.fill();
+    };
+
+    const drawMist = () => {
+      ctx.save();
+      const grad = ctx.createLinearGradient(0, height * 0.6, 0, height);
+      grad.addColorStop(0, 'rgba(6,6,6,0)');
+      grad.addColorStop(0.55, 'rgba(6,6,6,0.16)');
+      grad.addColorStop(1, 'rgba(6,6,6,0.42)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
       ctx.restore();
     };
 
-    const draw = (time: number) => {
-      ctx.clearRect(0, 0, width, height);
+    const draw = (time: number, animate: boolean) => {
       if (!scene) return;
-
-      // far skyline
+      ctx.clearRect(0, 0, width, height);
       for (const t of scene.far) drawTower(t, time, false);
-      // mid backbone
-      for (const t of scene.mid) drawTower(t, time, false);
-      // connectors
+      for (const t of scene.mid) drawTower(t, time, animate);
       drawConnectors(time);
-      // featured travelling light
-      drawFeaturedLight(time);
-      // near silhouettes
-      for (const t of scene.near) drawTower(t, time, true);
-      // dust
+      if (animate) drawFeaturedLight(time);
+      for (const t of scene.near) drawTower(t, time, animate);
       drawParticles(time);
-      // mist
       drawMist();
     };
 
-    const updateParticles = (time: number) => {
-      if (!scene) return;
-      for (const p of scene.particles) {
-        p.y += p.vy;
-        p.x += p.vx + Math.sin(time * 0.0006 + p.phase) * 0.055;
-        if (p.y < -12 || p.x < -12 || p.x > width + 12) {
-          p.x = Math.random() * width;
-          p.y = height + 12;
+    const frame = (time: number) => {
+      curPX += (targetPX - curPX) * 0.045;
+      curPY += (targetPY - curPY) * 0.045;
+
+      // ambient particles drift upward and wrap
+      if (scene) {
+        for (const p of scene.particles) {
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(time * 0.00055 + p.phase) * 0.07;
+          if (p.y < -14 || p.x < -14 || p.x > width + 14) {
+            p.x = Math.random() * width;
+            p.y = height + 12;
+          }
         }
       }
-    };
 
-    const frame = (time: number) => {
-      // smooth parallax toward pointer
-      curPX = curPX + (targetPX - curPX) * 0.045;
-      curPY = curPY + (targetPY - curPY) * 0.045;
-
-      updateParticles(time);
-      draw(time);
+      draw(time, true);
 
       if (running && !reducedMotion) {
         raf = requestAnimationFrame(frame);
@@ -541,7 +508,7 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
       const isSmall = width < 720;
       const rr = seeded(isSmall ? 21 : 7);
       scene = buildScene(width, height, rr);
-      if (reducedMotion) draw(1400);
+      if (reducedMotion) draw(1400, false);
     };
 
     const onVisibility = () => {
@@ -563,7 +530,7 @@ export default function TechBackground({ reducedMotion }: { reducedMotion: boole
     if (pointerActive) window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     if (reducedMotion) {
-      draw(1400);
+      draw(1400, false);
     } else {
       raf = requestAnimationFrame(frame);
     }

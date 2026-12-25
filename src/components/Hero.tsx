@@ -1,9 +1,44 @@
+import { useEffect, useRef } from 'react';
 import { ArrowRight, ArrowDown } from './icons';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
 export default function Hero() {
+  const reducedMotion = useReducedMotion();
+  const gridRef = useRef<HTMLDivElement | null>(null);
+
+  // Gentle scroll-based drift — content slides up and fades slightly,
+  // portrait drifts subtly. Skipped entirely under reduced motion.
+  useEffect(() => {
+    if (reducedMotion) return;
+    let raf: number | null = null;
+
+    const update = () => {
+      raf = null;
+      const y = window.scrollY;
+      if (y < 900) {
+        const grid = gridRef.current;
+        if (grid) {
+          grid.style.transform = `translate3d(0, ${y * 0.16}px, 0)`;
+          grid.style.opacity = String(Math.max(0.18, 1 - y / 640));
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (raf === null) raf = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf !== null) window.cancelAnimationFrame(raf);
+    };
+  }, [reducedMotion]);
+
   return (
     <section id="home" className="hero" aria-label="Introduction">
-      <div className="container hero-grid">
+      <div ref={gridRef} className="container hero-grid">
         <div className="hero-copy">
           <p className="hero-greeting hero-rise" style={{ animationDelay: '80ms' }}>
             Hello, I&rsquo;m
