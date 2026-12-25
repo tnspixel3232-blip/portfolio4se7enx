@@ -1,5 +1,6 @@
 import Reveal from './Reveal';
 import Se7enxScene from './Se7enxScene';
+import SceneBoundary from './SceneBoundary';
 import { SE7ENX_URL } from '../data/content';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { ArrowRight, Shield, Voice, Network, Building, Globe, Boxes } from './icons';
@@ -77,7 +78,9 @@ export default function Se7enxSection() {
                 <span className="dot" aria-hidden="true" />
                 <span>Concept — Smart Building</span>
               </div>
-              <Se7enxScene reducedMotion={reducedMotion} />
+              <SceneBoundary>
+                <Se7enxScene reducedMotion={reducedMotion} />
+              </SceneBoundary>
               <div className="se7enx-scene-foot">
                 <span>Live</span>
                 <span>Local First</span>

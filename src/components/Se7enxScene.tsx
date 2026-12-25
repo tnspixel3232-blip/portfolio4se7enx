@@ -236,8 +236,8 @@ function DeviceSensor({ position, speed, phase, reducedMotion }: { position: [nu
   );
 }
 
-/* ---------- scene ---------- */
-export default function Se7enxScene({ reducedMotion }: { reducedMotion: boolean }) {
+/* ---------- in-canvas scene ---------- */
+function Scene({ reducedMotion }: { reducedMotion: boolean }) {
   const root = useRef<THREE.Group>(null);
 
   useFrame(({ pointer }) => {
@@ -248,6 +248,36 @@ export default function Se7enxScene({ reducedMotion }: { reducedMotion: boolean 
     }
   });
 
+  return (
+    <group ref={root}>
+      <SmartBuilding reducedMotion={reducedMotion} />
+
+      <DeviceChip position={[-2.35, 1.7, 0.9]} speed={1.15} phase={0.4} reducedMotion={reducedMotion} />
+      <DeviceBulb position={[2.4, 2.35, 0.7]} speed={1.35} phase={2.1} reducedMotion={reducedMotion} />
+      <DeviceDisplay position={[-2.15, 2.9, -0.7]} speed={0.95} phase={1.25} reducedMotion={reducedMotion} />
+      <DeviceSensor position={[2.15, 0.85, -0.9]} speed={1.5} phase={3.4} reducedMotion={reducedMotion} />
+
+      {/* connection lines with travelling pulses */}
+      <Connection from={[-2.35, 1.7, 0.9]} to={[0, 1.5, 0]} bow={0.85} reducedMotion={reducedMotion} />
+      <Connection from={[2.4, 2.35, 0.7]} to={[0, 2.1, 0]} bow={0.5} reducedMotion={reducedMotion} />
+      <Connection from={[-2.15, 2.9, -0.7]} to={[0, 2.35, 0]} bow={0.9} opacity={0.3} reducedMotion={reducedMotion} />
+      <Connection from={[2.15, 0.85, -0.9]} to={[0, 1.0, 0]} bow={0.45} opacity={0.22} reducedMotion={reducedMotion} />
+
+      {/* orbit ring */}
+      <mesh position={[0, 1.15, 0]} rotation={[Math.PI / 2.35, 0, 0]}>
+        <torusGeometry args={[3.35, 0.012, 8, 96]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.22} />
+      </mesh>
+      <mesh position={[0, 1.15, 0]} rotation={[Math.PI / 2.35, 0, 0]}>
+        <torusGeometry args={[2.75, 0.006, 8, 96]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.13} />
+      </mesh>
+    </group>
+  );
+}
+
+/* ---------- scene wrapper ---------- */
+export default function Se7enxScene({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <Canvas
       dpr={[1, 1.6]}
@@ -262,30 +292,7 @@ export default function Se7enxScene({ reducedMotion }: { reducedMotion: boolean 
       <directionalLight position={[-5, 4, -5]} intensity={0.6} color="#e5e5e5" />
       <pointLight position={[0, 4.6, 0]} intensity={5} distance={8} color="#ffffff" />
 
-      <group ref={root}>
-        <SmartBuilding reducedMotion={reducedMotion} />
-
-        <DeviceChip position={[-2.35, 1.7, 0.9]} speed={1.15} phase={0.4} reducedMotion={reducedMotion} />
-        <DeviceBulb position={[2.4, 2.35, 0.7]} speed={1.35} phase={2.1} reducedMotion={reducedMotion} />
-        <DeviceDisplay position={[-2.15, 2.9, -0.7]} speed={0.95} phase={1.25} reducedMotion={reducedMotion} />
-        <DeviceSensor position={[2.15, 0.85, -0.9]} speed={1.5} phase={3.4} reducedMotion={reducedMotion} />
-
-        {/* connection lines with travelling pulses */}
-        <Connection from={[-2.35, 1.7, 0.9]} to={[0, 1.5, 0]} bow={0.85} reducedMotion={reducedMotion} />
-        <Connection from={[2.4, 2.35, 0.7]} to={[0, 2.1, 0]} bow={0.5} reducedMotion={reducedMotion} />
-        <Connection from={[-2.15, 2.9, -0.7]} to={[0, 2.35, 0]} bow={0.9} opacity={0.3} reducedMotion={reducedMotion} />
-        <Connection from={[2.15, 0.85, -0.9]} to={[0, 1.0, 0]} bow={0.45} opacity={0.22} reducedMotion={reducedMotion} />
-
-        {/* orbit ring */}
-        <mesh position={[0, 1.15, 0]} rotation={[Math.PI / 2.35, 0, 0]}>
-          <torusGeometry args={[3.35, 0.012, 8, 96]} />
-          <meshBasicMaterial color="#ffffff" transparent opacity={0.22} />
-        </mesh>
-        <mesh position={[0, 1.15, 0]} rotation={[Math.PI / 2.35, 0, 0]}>
-          <torusGeometry args={[2.75, 0.006, 8, 96]} />
-          <meshBasicMaterial color="#ffffff" transparent opacity={0.13} />
-        </mesh>
-      </group>
+      <Scene reducedMotion={reducedMotion} />
     </Canvas>
   );
 }

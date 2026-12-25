@@ -62,7 +62,6 @@ export default function Hero() {
               width={800}
               height={800}
               loading="eager"
-              fetchPriority="high"
             />
             <div className="portrait-scrim" aria-hidden="true" />
             <div className="portrait-caption">
