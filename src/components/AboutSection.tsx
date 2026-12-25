@@ -4,9 +4,10 @@ export default function AboutSection() {
   return (
     <section id="about" className="section" aria-label="About me">
       <div className="container">
-        <Reveal>
+        <Reveal className="section-head">
           <div className="section-label">
-            About <span className="sep">/</span> 01
+            <span className="num">01</span>
+            <span>About</span>
           </div>
           <h2 className="display section-title">
             A Little
@@ -16,18 +17,18 @@ export default function AboutSection() {
         </Reveal>
 
         <Reveal delay={120}>
-          <div className="about-copy about-copy-single">
-            <p>
-              I&rsquo;m interested in building intelligent solutions that connect people,
-              technology, and physical environments.
+          <div className="about-copy">
+            <p className="lead">
+              I&rsquo;m interested in the intersection of electronics, software, and intelligent
+              environments.
             </p>
             <p>
-              From electronics and connected devices to intelligent building concepts, I enjoy
-              experimenting with new technologies and turning ideas into practical projects.
+              I enjoy experimenting with technology, exploring new ideas, and developing practical
+              solutions that connect devices and people.
             </p>
             <p>
-              SE7ENX is my ongoing project and my vision for the future of human interaction with
-              buildings.
+              SE7ENX is my ongoing project and my vision for a more natural way of interacting
+              with buildings.
             </p>
           </div>
         </Reveal>

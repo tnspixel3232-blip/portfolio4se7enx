@@ -1,23 +1,27 @@
-# Abdelkhalek Mammeri — IoT & Smart Building Engineer
+# Abdelkhalek Mammeri — Portfolio
 
-A single-page, monochrome portfolio featuring a real portrait, an animated smart-home
-background, an interactive SE7ENX showcase and a calm generative ambient soundtrack.
+A premium monochrome personal portfolio — a living architectural background, a real
+portrait, a clear introduction to the SE7ENX project, simple contact links, and a
+calm generative ambient soundtrack.
 
 ## Stack
 
 - **React 18 + TypeScript** (Vite)
-- **Three.js / @react-three/fiber** — abstract SE7ENX concept scene
+- **Three.js / @react-three/fiber** — abstract SE7ENX smart-building scene
+- **Canvas 2D** — animated architectural background (zero image assets)
 - **Web Audio API** — original generative ambient soundtrack (no audio files)
-- **Canvas 2D** — animated technology/smart-home background (zero assets)
 
-## Features
+## Highlights
 
-- Hero with portrait + staggered entrance animations
-- About · SE7ENX feature showcase (3D building concept, devices, connection pulses)
-- Interactive technologies typography
-- Contact (email / LinkedIn / GitHub / YouTube / Facebook)
-- Generative ambient soundtrack — play/pause, mute, volume, remembered choice, no autoplay
-- Fully responsive · reduced-motion aware · accessible focus states
+- Custom animated background: abstract wireframe towers, lit windows, travelling light
+  across outlines, faint connectors between buildings, slow drifting particles — with
+  subtle pointer parallax and a reduced-motion static frame
+- "Hello, I'm Abdelkhalek Mammeri" hero with the real portrait (grayscale → color on hover)
+- SE7ENX showcase — exclusive 3D scene behind an elegant frame
+- Contact links (email · LinkedIn · GitHub · YouTube · Facebook)
+- Calm ambient music — autoplay attempt with graceful first-gesture fallback, gentle
+  volume, pause / resume / mute / volume in the navigation, remembered choice
+- Beautiful loading transition, staggered reveals, fully responsive, reduced-motion aware
 
 ## Develop
 
@@ -33,5 +37,5 @@ npm run build    # tsc + vite build → dist/
 npm run preview
 ```
 
-> SE7ENX is an experimental, local-first project — this portfolio is a visual
-> presentation, not a production deploy.
+> SE7ENX is an ongoing, local-first project — this portfolio is a visual presentation,
+> not a production deploy.

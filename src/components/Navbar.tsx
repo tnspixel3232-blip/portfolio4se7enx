@@ -27,10 +27,7 @@ export default function Navbar() {
       <nav className={`nav ${scrolled ? 'scrolled' : ''}`} aria-label="Primary">
         <a href="#home" className="nav-brand" onClick={close} aria-label="Abdelkhalek Mammeri — Home">
           <span className="nav-mark" aria-hidden="true">A</span>
-          <span className="nav-brand-text">
-            Abdelkhalek
-            <small>IoT · Smart Building</small>
-          </span>
+          <span className="nav-brand-text">Abdelkhalek</span>
         </a>
 
         <div className="nav-links" role="list">

@@ -263,15 +263,6 @@ function Scene({ reducedMotion }: { reducedMotion: boolean }) {
       <Connection from={[-2.15, 2.9, -0.7]} to={[0, 2.35, 0]} bow={0.9} opacity={0.3} reducedMotion={reducedMotion} />
       <Connection from={[2.15, 0.85, -0.9]} to={[0, 1.0, 0]} bow={0.45} opacity={0.22} reducedMotion={reducedMotion} />
 
-      {/* orbit ring */}
-      <mesh position={[0, 1.15, 0]} rotation={[Math.PI / 2.35, 0, 0]}>
-        <torusGeometry args={[3.35, 0.012, 8, 96]} />
-        <meshBasicMaterial color="#ffffff" transparent opacity={0.22} />
-      </mesh>
-      <mesh position={[0, 1.15, 0]} rotation={[Math.PI / 2.35, 0, 0]}>
-        <torusGeometry args={[2.75, 0.006, 8, 96]} />
-        <meshBasicMaterial color="#ffffff" transparent opacity={0.13} />
-      </mesh>
     </group>
   );
 }

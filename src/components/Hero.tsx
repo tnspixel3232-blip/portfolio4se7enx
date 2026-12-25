@@ -5,44 +5,48 @@ export default function Hero() {
     <section id="home" className="hero" aria-label="Introduction">
       <div className="container hero-grid">
         <div className="hero-copy">
-          <p className="hero-pill hero-rise" style={{ animationDelay: '100ms' }}>
-            <span className="dot" aria-hidden="true" />
-            Creator of SE7ENX
+          <p className="hero-greeting hero-rise" style={{ animationDelay: '80ms' }}>
+            Hello, I&rsquo;m
           </p>
 
-          <h1 className="display hero-display hero-rise" style={{ animationDelay: '240ms' }}>
+          <h1 className="display hero-display hero-rise" style={{ animationDelay: '180ms' }}>
             Abdelkhalek
             <br />
             <span className="outline">Mammeri</span>
           </h1>
 
-          <p className="hero-title hero-rise" style={{ animationDelay: '400ms' }}>
-            IoT &amp; Smart Building Developer
-            <span className="sep" aria-hidden="true">|</span>
-            <span className="dim"> Electronics Graduate</span>
+          <p className="hero-role hero-rise" style={{ animationDelay: '300ms' }}>
+            Electronics Graduate<span className="sep" aria-hidden="true">|</span><span className="dim">IoT &amp; Smart-Building Developer</span>
           </p>
 
-          <p className="hero-intro hero-rise" style={{ animationDelay: '520ms' }}>
-            I&rsquo;m Abdelkhalek Mammeri, an electronics graduate from Algeria passionate about
-            technology, IoT, automation, and intelligent buildings.
-            <br />
-            <br />
-            I explore how technology can connect the physical and digital worlds and make
-            everyday environments smarter and more intuitive.
+          <p className="hero-pill hero-rise" style={{ animationDelay: '380ms' }}>
+            <span className="dot" aria-hidden="true" />
+            Creator of SE7ENX
           </p>
 
-          <div className="hero-actions hero-rise" style={{ animationDelay: '640ms' }}>
-            <a className="btn btn-primary" href="#se7enx">
+          <p className="hero-intro hero-rise" style={{ animationDelay: '470ms' }}>
+            I&rsquo;m Abdelkhalek Mammeri, an electronics graduate from Algeria passionate
+            about technology, intelligent environments, and connecting the physical and digital
+            worlds.
+            <br />
+            <br />
+            I explore IoT, embedded systems, automation, and new ways for people to interact with
+            buildings.
+          </p>
+
+          <div className="hero-actions hero-rise" style={{ animationDelay: '580ms' }}>
+            <a className="text-link" href="#se7enx">
               Explore SE7ENX
-              <ArrowRight aria-hidden="true" />
+              <span className="arrow" aria-hidden="true"><ArrowRight /></span>
             </a>
-            <a className="btn btn-ghost" href="#contact">
-              Contact me
+            <a className="text-link is-ghost" href="#contact">
+              Contact Me
+              <span className="arrow" aria-hidden="true"><ArrowRight /></span>
             </a>
           </div>
         </div>
 
-        <div className="hero-portrait-wrap hero-rise" style={{ animationDelay: '430ms' }}>
+        <div className="hero-portrait-wrap hero-rise" style={{ animationDelay: '420ms' }}>
           <div className="portrait-frame">
             <span className="corner tl" aria-hidden="true" />
             <span className="corner tr" aria-hidden="true" />
@@ -50,21 +54,11 @@ export default function Hero() {
             <span className="corner br" aria-hidden="true" />
             <img
               src="./portrait.png"
-              alt="Portrait of Abdelkhalek Mammeri, IoT and Smart Building Developer"
+              alt="Portrait of Abdelkhalek Mammeri — electronics graduate and IoT & smart-building developer"
               width={800}
               height={800}
               loading="eager"
             />
-            <div className="portrait-scrim" aria-hidden="true" />
-            <div className="portrait-caption" aria-hidden="true">
-              <span>IoT &amp; Smart Building</span>
-              <span className="pulse-dot" />
-              <span>Local First</span>
-            </div>
-          </div>
-          <div className="portrait-badge" aria-hidden="true">
-            <span className="dot" />
-            SE7ENX
           </div>
         </div>
       </div>
