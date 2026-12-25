@@ -1,18 +1,9 @@
 import Reveal from './Reveal';
 import Se7enxScene from './Se7enxScene';
 import SceneBoundary from './SceneBoundary';
-import { SE7ENX_URL } from '../data/content';
+import { SE7ENX_URL, GITHUB_URL } from '../data/content';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { ArrowRight, Shield, Voice, Network, Building, Globe, Boxes } from './icons';
-
-const FEATURES = [
-  { icon: Building, label: 'Smart Building Automation' },
-  { icon: Network, label: 'IoT & Connected Devices' },
-  { icon: Boxes, label: 'KNX & MQTT' },
-  { icon: Voice, label: 'Voice and Gesture Interaction' },
-  { icon: Globe, label: 'Digital Twins' },
-  { icon: Shield, label: 'Local-First Architecture' },
-];
+import { ArrowRight, Github } from './icons';
 
 export default function Se7enxSection() {
   const reducedMotion = useReducedMotion();
@@ -22,7 +13,7 @@ export default function Se7enxSection() {
       <div className="container">
         <Reveal>
           <div className="section-label">
-            Feature Project <span className="sep">/</span> 02
+            Project <span className="sep">/</span> 02
           </div>
         </Reveal>
 
@@ -30,7 +21,7 @@ export default function Se7enxSection() {
           <div className="se7enx-copy">
             <Reveal delay={60}>
               <h2 className="display section-title">
-                Introducing
+                The Project
                 <br />
                 <span className="display-outline">SE7ENX</span>
               </h2>
@@ -42,28 +33,31 @@ export default function Se7enxSection() {
 
             <Reveal delay={240}>
               <p className="se7enx-desc">
-                SE7ENX is an ongoing project exploring the future of intelligent buildings and human
-                interaction with technology.
-              </p>
-              <p className="se7enx-desc">
-                The vision is to connect devices, automation systems, and intelligent interfaces
-                into a local-first ecosystem where people can interact with their spaces through
-                voice, gestures, touch, and visual interfaces.
+                SE7ENX is my ongoing project exploring a new way of interacting with intelligent
+                buildings.
+                <br />
+                <br />
+                My vision is to bring smart devices, automation, natural interaction, and connected
+                environments into one intuitive experience.
               </p>
             </Reveal>
 
             <Reveal delay={330}>
-              <a className="btn btn-primary" href={SE7ENX_URL} target="_blank" rel="noopener noreferrer">
-                Explore SE7ENX
-                <ArrowRight aria-hidden="true" />
-              </a>
+              <div className="se7enx-actions">
+                <a className="btn btn-primary" href={SE7ENX_URL} target="_blank" rel="noopener noreferrer">
+                  Explore SE7ENX
+                  <ArrowRight aria-hidden="true" />
+                </a>
+                <a className="btn btn-ghost" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+                  <Github aria-hidden="true" />
+                  View my GitHub
+                </a>
+              </div>
             </Reveal>
 
             <Reveal delay={400}>
               <p className="se7enx-note">
-                SE7ENX is experimental and local-first — an ambitious concept, not a finished or
-                production-ready product. Features shown here are prototypes, simulations and
-                planned capabilities.
+                SE7ENX is experimental and local-first — a work in progress, not a finished product.
               </p>
             </Reveal>
           </div>
@@ -76,33 +70,19 @@ export default function Se7enxSection() {
               <span className="corner br" aria-hidden="true" />
               <div className="se7enx-scene-head">
                 <span className="dot" aria-hidden="true" />
-                <span>Concept — Smart Building</span>
+                <span>Smart Building — Concept</span>
               </div>
               <SceneBoundary>
                 <Se7enxScene reducedMotion={reducedMotion} />
               </SceneBoundary>
-              <div className="se7enx-scene-foot">
-                <span>Live</span>
+              <div className="se7enx-scene-foot" aria-hidden="true">
                 <span>Local First</span>
-                <span>3D Twin</span>
+                <span>Real-time</span>
+                <span>3D</span>
               </div>
             </div>
           </Reveal>
         </div>
-
-        <Reveal delay={80}>
-          <ul className="se7enx-features" role="list" aria-label="SE7ENX capabilities">
-            {FEATURES.map((f) => {
-              const Icon = f.icon;
-              return (
-                <li key={f.label} className="se7enx-feature" role="listitem">
-                  <Icon aria-hidden="true" />
-                  <span>{f.label}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </Reveal>
       </div>
     </section>
   );

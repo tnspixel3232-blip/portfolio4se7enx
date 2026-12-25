@@ -16,15 +16,15 @@ export default function ContactSection() {
       <div className="container">
         <Reveal>
           <div className="section-label">
-            Contact <span className="sep">/</span> 04
+            Contact <span className="sep">/</span> 03
           </div>
           <h2 className="display section-title">
-            Let&rsquo;s build something
+            Let&rsquo;s
             <br />
-            <span className="display-outline">intelligent.</span>
+            <span className="display-outline">Connect.</span>
           </h2>
           <p className="contact-support">
-            Interested in smart buildings, automation, IoT, or technology? Let&rsquo;s connect.
+            Have an interesting idea, project, or opportunity? Feel free to reach out.
           </p>
         </Reveal>
 

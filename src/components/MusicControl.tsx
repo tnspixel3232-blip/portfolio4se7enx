@@ -4,15 +4,17 @@ import { Play, Pause, Volume, VolumeMute } from './icons';
 
 /**
  * Ambient music control — play/pause, mute/unmute, volume, animated indicator.
- * Never autostarts. Choice is remembered in localStorage.
+ * Autoplays on page load (with graceful fallback to first interaction).
  */
 export default function MusicControl() {
-  const { playing, muted, volume, toggle, setMuted, setVolume } = useAmbientMusic();
+  const { playing, muted, volume, autoplayBlocked, toggle, setMuted, setVolume } = useAmbientMusic();
   const active = playing && !muted;
   const shown = muted ? 0 : volume;
 
+  const status = playing ? (muted ? 'paused — muted' : 'playing') : autoplayBlocked ? 'blocked — tap to play' : 'paused';
+
   return (
-    <div className="music-control" role="group" aria-label="Ambient soundtrack">
+    <div className="music-control" role="group" aria-label={`Ambient soundtrack — ${status}`}>
       <button
         type="button"
         className={`music-toggle ${playing ? 'is-on' : ''}`}
@@ -30,6 +32,10 @@ export default function MusicControl() {
         <i />
         <i />
       </span>
+
+      {autoplayBlocked && !playing && (
+        <span className="music-status" role="status">tap anywhere to play</span>
+      )}
 
       <div className="music-vol">
         <button

@@ -3,16 +3,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 /**
  * Original generative ambient soundtrack — Web Audio API, no audio files.
  * A slow, evolving pad + soft plucks with a feedback delay.
- * Never starts on page load: the visitor activates it themselves.
- * Mute/volume are remembered in localStorage.
+ *
+ * Autoplay policy: we attempt playback on page load as required. Browsers may
+ * block it before any user gesture — in that case we listen once for the first
+ * user interaction (anywhere, except the music control itself) and start
+ * playback there, without a separate start screen. The choice of play/pause
+ * and mute/volume is remembered.
  */
 
 const STORAGE_KEY = 'se7enx-ambient-v1';
 
 interface Stored {
-  playing: boolean;
   muted: boolean;
-  volume: number; // 0-100
+  volume: number;
 }
 
 function readStored(): Stored {
@@ -21,18 +24,17 @@ function readStored(): Stored {
     if (raw) {
       const p = JSON.parse(raw) as Partial<Stored>;
       return {
-        playing: false, // sound always starts fresh (user gesture)
         muted: Boolean(p.muted),
         volume:
           typeof p.volume === 'number' && isFinite(p.volume)
             ? Math.min(100, Math.max(0, p.volume))
-            : 55,
+            : 40,
       };
     }
   } catch {
     /* ignore */
   }
-  return { playing: false, muted: false, volume: 55 };
+  return { muted: false, volume: 40 };
 }
 
 interface Engine {
@@ -45,7 +47,7 @@ interface Engine {
 
 const SCALE = [220, 261.63, 293.66, 329.63, 392, 440]; // A3 C4 D4 E4 G4 A4
 
-function buildEngine(ctx: AudioContext, volume: number): Engine {
+function buildEngine(ctx: AudioContext): Engine {
   const master = ctx.createGain();
   master.gain.value = 0;
 
@@ -71,7 +73,6 @@ function buildEngine(ctx: AudioContext, volume: number): Engine {
     osc.frequency.value = freq;
     osc.detune.value = (i - 2) * 4;
 
-    // slow detune drift
     const lfo = ctx.createOscillator();
     lfo.frequency.value = 0.05 + i * 0.017;
     const lfoGain = ctx.createGain();
@@ -81,7 +82,6 @@ function buildEngine(ctx: AudioContext, volume: number): Engine {
     const g = ctx.createGain();
     g.gain.value = 0.045;
 
-    // breathing amplitude
     const breath = ctx.createOscillator();
     breath.frequency.value = 0.04 + i * 0.013;
     const breathGain = ctx.createGain();
@@ -95,7 +95,7 @@ function buildEngine(ctx: AudioContext, volume: number): Engine {
     nodes.push(osc, lfo, breath, g);
   });
 
-  // gentle shimmer partial (very quiet high tone that drifts)
+  // shimmer partial — very quiet high tone that drifts
   const shimmer = ctx.createOscillator();
   shimmer.type = 'sine';
   shimmer.frequency.value = 659.25; // E5
@@ -141,7 +141,6 @@ function buildEngine(ctx: AudioContext, volume: number): Engine {
     osc.connect(g).connect(delay);
     osc.start(t);
     osc.stop(t + 2.8);
-    // also a quiet dry path
     const dry = ctx.createGain();
     dry.gain.value = 0.35;
     g.connect(dry).connect(master);
@@ -150,9 +149,6 @@ function buildEngine(ctx: AudioContext, volume: number): Engine {
     engine.pluckTimer = window.setTimeout(schedulePluck, 2400 + Math.random() * 3400);
   };
   schedulePluck();
-
-  // fade in
-  master.gain.linearRampToValueAtTime(volume, ctx.currentTime + 2.4);
 
   return engine;
 }
@@ -179,19 +175,23 @@ export interface AmbientMusic {
   playing: boolean;
   muted: boolean;
   volume: number;
-  /** Toggle the soundtrack. Always allowed — first click creates the AudioContext. */
+  /** True when the browser blocked autoplay and sound is waiting on first interaction. */
+  autoplayBlocked: boolean;
   toggle: () => void;
   setMuted: (v: boolean) => void;
   setVolume: (v: number) => void;
 }
 
 export function useAmbientMusic(): AmbientMusic {
-  // Volume/mute are remembered; sound always starts only on explicit play.
   const stored = useRef(readStored()).current;
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(stored.muted);
   const [volume, setVolume] = useState(stored.volume);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+
   const engineRef = useRef<Engine | null>(null);
+  const playingRef = useRef(false); // mirrors playing for the first-gesture listener
+  const autoplayDoneRef = useRef(false);
 
   const gainFor = useCallback(
     (vol: number, isMuted: boolean) => {
@@ -201,74 +201,153 @@ export function useAmbientMusic(): AmbientMusic {
     []
   );
 
-  const start = useCallback(() => {
-    if (engineRef.current) return;
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
-    const engine = buildEngine(ctx, 0);
-    engineRef.current = engine;
-    ctx.resume().catch(() => undefined);
-    const target = gainFor(volume, muted);
-    engine.master.gain.cancelScheduledValues(ctx.currentTime);
-    engine.master.gain.setValueAtTime(0.0001, ctx.currentTime);
-    engine.master.gain.linearRampToValueAtTime(Math.max(target, 0.0001), ctx.currentTime + 1.6);
-    setPlaying(true);
-  }, [volume, muted, gainFor]);
-
   const stop = useCallback(() => {
     const engine = engineRef.current;
     engineRef.current = null;
+    playingRef.current = false;
     if (engine) stopEngine(engine);
     setPlaying(false);
+    setAutoplayBlocked(false);
   }, []);
 
-  // Apply volume/mute changes live
-  useEffect(() => {
-    const engine = engineRef.current;
-    if (!engine) return;
-    const target = gainFor(volume, muted);
-    try {
-      engine.master.gain.cancelScheduledValues(engine.ctx.currentTime);
-      engine.master.gain.setValueAtTime(engine.master.gain.value, engine.ctx.currentTime);
-      engine.master.gain.linearRampToValueAtTime(Math.max(target, 0.0001), engine.ctx.currentTime + 0.25);
-    } catch {
-      /* ignore */
+  const start = useCallback(() => {
+    // If the context is already running, nothing to do — keep it uninterrupted.
+    if (engineRef.current && engineRef.current.ctx.state === 'running') {
+      playingRef.current = true;
+      setPlaying(true);
+      setAutoplayBlocked(false);
+      return;
     }
+
+    let engine: Engine;
+    if (!engineRef.current) {
+      const AC =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AC) {
+        setPlaying(false);
+        setAutoplayBlocked(false);
+        return;
+      }
+      const ctx = new AC();
+      engine = buildEngine(ctx);
+      engineRef.current = engine;
+    } else {
+      engine = engineRef.current;
+    }
+
+    const engineRefCurrent = engine;
+    engineRefCurrent.master.gain.cancelScheduledValues(engineRefCurrent.ctx.currentTime);
+    engineRefCurrent.master.gain.setValueAtTime(0.0001, engineRefCurrent.ctx.currentTime);
+    const target = gainFor(volume, muted);
+    engineRefCurrent.master.gain.linearRampToValueAtTime(Math.max(target, 0.0001), engineRefCurrent.ctx.currentTime + 1.4);
+
+    engineRefCurrent.ctx.resume()
+      .then(() => {
+        if (engineRefCurrent.ctx.state === 'running') {
+          playingRef.current = true;
+          setPlaying(true);
+          setAutoplayBlocked(false);
+        } else {
+          // Browser didn't permit autoplay — mark waiting for first gesture.
+          setAutoplayBlocked(true);
+          setPlaying(false);
+        }
+      })
+      .catch(() => {
+        setAutoplayBlocked(true);
+        setPlaying(false);
+      });
   }, [volume, muted, gainFor]);
 
-  // Remember the choice
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ playing, muted, volume }));
-    } catch {
-      /* ignore */
-    }
-  }, [playing, muted, volume]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      const engine = engineRef.current;
-      engineRef.current = null;
-      if (engine) stopEngine(engine);
-    };
-  }, []);
-
   const toggle = useCallback(() => {
-    if (playing) {
+    if (playingRef.current) {
       stop();
     } else {
       start();
     }
-  }, [start, stop, playing]);
+  }, [start, stop]);
+
+  const setMutedLive = useCallback(
+    (v: boolean) => {
+      setMuted(v);
+      const engine = engineRef.current;
+      if (engine && engine.ctx.state === 'running') {
+        const target = gainFor(volume, v);
+        engine.master.gain.cancelScheduledValues(engine.ctx.currentTime);
+        engine.master.gain.setValueAtTime(engine.master.gain.value, engine.ctx.currentTime);
+        engine.master.gain.linearRampToValueAtTime(Math.max(target, 0.0001), engine.ctx.currentTime + 0.25);
+      }
+    },
+    [volume, gainFor]
+  );
+
+  const setVolumeLive = useCallback(
+    (v: number) => {
+      setVolume(v);
+      const engine = engineRef.current;
+      if (engine && engine.ctx.state === 'running') {
+        const target = gainFor(v, muted);
+        engine.master.gain.cancelScheduledValues(engine.ctx.currentTime);
+        engine.master.gain.setValueAtTime(engine.master.gain.value, engine.ctx.currentTime);
+        engine.master.gain.linearRampToValueAtTime(Math.max(target, 0.0001), engine.ctx.currentTime + 0.25);
+      }
+    },
+    [muted, gainFor]
+  );
+
+  // Remember mute/volume choice
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ muted, volume }));
+    } catch {
+      /* ignore */
+    }
+  }, [muted, volume]);
+
+  // Attempt autoplay on page load
+  useEffect(() => {
+    if (autoplayDoneRef.current) return;
+    autoplayDoneRef.current = true;
+    start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // If autoplay was blocked, start playback at the first permitted interaction
+  useEffect(() => {
+    const onGesture = (e: Event) => {
+      if (playingRef.current) return;
+      // Don't hijack the music control itself — its own toggle manages the state.
+      const t = e.target as Element | null;
+      if (t && typeof t.closest === 'function' && t.closest('.music-control')) return;
+      start();
+    };
+
+    window.addEventListener('pointerdown', onGesture);
+    window.addEventListener('keydown', onGesture);
+    return () => {
+      window.removeEventListener('pointerdown', onGesture);
+      window.removeEventListener('keydown', onGesture);
+    };
+  }, [start]);
+
+  // Stop cleanly on unmount
+  useEffect(() => {
+    return () => {
+      const engine = engineRef.current;
+      engineRef.current = null;
+      playingRef.current = false;
+      if (engine) stopEngine(engine);
+    };
+  }, []);
 
   return {
     playing,
     muted,
     volume,
+    autoplayBlocked,
     toggle,
-    setMuted: useCallback((v: boolean) => setMuted(v), []),
-    setVolume: useCallback((v: number) => setVolume(v), []),
+    setMuted: setMutedLive,
+    setVolume: setVolumeLive,
   };
 }

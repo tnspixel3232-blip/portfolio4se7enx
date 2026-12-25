@@ -2,20 +2,8 @@
    Content & data — single source of truth for the portfolio
 ------------------------------------------------------------------ */
 
-export const TECH_LIST = [
-  'KNX',
-  'MQTT',
-  'Node-RED',
-  'Home Assistant',
-  'Shelly',
-  'ESP32',
-  'Arduino',
-  'Python',
-  'TypeScript',
-  'Three.js',
-  'Docker',
-  'IoT',
-];
+export const SE7ENX_URL = 'https://se7enx-community-preview.vercel.app/';
+export const GITHUB_URL = 'https://github.com/Ab40D';
 
 export const CONTACTS = [
   {
@@ -54,5 +42,3 @@ export const CONTACTS = [
     external: true,
   },
 ] as const;
-
-export const SE7ENX_URL = 'https://se7enx-community-preview.vercel.app/';
