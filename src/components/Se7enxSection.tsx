@@ -1,92 +1,105 @@
+import Reveal from './Reveal';
+import Se7enxScene from './Se7enxScene';
 import { SE7ENX_URL } from '../data/content';
-import { ArrowRight, Info, Globe, Network, Voice } from './icons';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import { ArrowRight, Shield, Voice, Network, Building, Globe, Boxes } from './icons';
 
-const PRINCIPLES = [
-  {
-    num: '01',
-    icon: Globe,
-    title: 'Local First',
-    text: 'Prioritize local control and privacy-conscious architecture — the building keeps working even without the cloud.',
-  },
-  {
-    num: '02',
-    icon: Voice,
-    title: 'Natural Interaction',
-    text: 'Explore voice, gestures, touch and visual interfaces so buildings respond to the way people actually live with them.',
-  },
-  {
-    num: '03',
-    icon: Network,
-    title: 'Connected Spaces',
-    text: 'Bring building systems and connected devices together — lighting, HVAC, sensors and interfaces on one local bus.',
-  },
+const FEATURES = [
+  { icon: Building, label: 'Smart Building Automation' },
+  { icon: Network, label: 'IoT & Connected Devices' },
+  { icon: Boxes, label: 'KNX & MQTT' },
+  { icon: Voice, label: 'Voice and Gesture Interaction' },
+  { icon: Globe, label: 'Digital Twins' },
+  { icon: Shield, label: 'Local-First Architecture' },
 ];
 
 export default function Se7enxSection() {
+  const reducedMotion = useReducedMotion();
+
   return (
-    <section id="se7enx" className="section" aria-label="SE7ENX introduction">
+    <section id="se7enx" className="section" aria-label="SE7ENX project">
       <div className="container">
-        <div className="section-label">
-          The Project <span className="sep">/</span> 002
-        </div>
+        <Reveal>
+          <div className="section-label">
+            Feature Project <span className="sep">/</span> 02
+          </div>
+        </Reveal>
 
-        <div className="se7enx-card">
-          <div className="se7enx-intro">
-            <h2 className="display" style={{ fontSize: 'clamp(38px, 5vw, 60px)', marginBottom: 26 }}>
-              Meet
-              <br />
-              <span className="display-outline">SE7ENX.</span>
-            </h2>
-            <p>
-              <strong>SE7ENX is my ongoing project</strong> exploring a new way of interacting with
-              buildings. Connected devices, building automation, intelligent interfaces and 3D
-              digital twins come together through a local-first platform.
-            </p>
-            <p>
-              The vision is simple: make technology inside buildings feel more natural, accessible
-              and intelligent — for everyone who uses them.
-            </p>
+        <div className="se7enx-grid">
+          <div className="se7enx-copy">
+            <Reveal delay={60}>
+              <h2 className="display section-title">
+                Introducing
+                <br />
+                <span className="display-outline">SE7ENX</span>
+              </h2>
+            </Reveal>
 
-            <div style={{ marginTop: 30 }}>
-              <a
-                className="btn btn-primary"
-                href={SE7ENX_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+            <Reveal delay={160}>
+              <p className="se7enx-sub">Smart Spaces. Smarter Lives.</p>
+            </Reveal>
+
+            <Reveal delay={240}>
+              <p className="se7enx-desc">
+                SE7ENX is an ongoing project exploring the future of intelligent buildings and human
+                interaction with technology.
+              </p>
+              <p className="se7enx-desc">
+                The vision is to connect devices, automation systems, and intelligent interfaces
+                into a local-first ecosystem where people can interact with their spaces through
+                voice, gestures, touch, and visual interfaces.
+              </p>
+            </Reveal>
+
+            <Reveal delay={330}>
+              <a className="btn btn-primary" href={SE7ENX_URL} target="_blank" rel="noopener noreferrer">
                 Explore SE7ENX
                 <ArrowRight aria-hidden="true" />
               </a>
-            </div>
+            </Reveal>
 
-            <div className="se7enx-note">
-              <Info aria-hidden="true" />
-              <p>
-                SE7ENX is experimental and local-first. Nothing here is a production deployment —
-                features shown in this portfolio are prototypes, simulations and planned capabilities,
-                clearly labelled as such.
+            <Reveal delay={400}>
+              <p className="se7enx-note">
+                SE7ENX is experimental and local-first — an ambitious concept, not a finished or
+                production-ready product. Features shown here are prototypes, simulations and
+                planned capabilities.
               </p>
-            </div>
+            </Reveal>
           </div>
 
-          <div className="principles" role="list" aria-label="SE7ENX principles">
-            {PRINCIPLES.map((p) => {
-              const Icon = p.icon;
+          <Reveal delay={180} className="se7enx-visual">
+            <div className="se7enx-scene-frame">
+              <span className="corner tl" aria-hidden="true" />
+              <span className="corner tr" aria-hidden="true" />
+              <span className="corner bl" aria-hidden="true" />
+              <span className="corner br" aria-hidden="true" />
+              <div className="se7enx-scene-head">
+                <span className="dot" aria-hidden="true" />
+                <span>Concept — Smart Building</span>
+              </div>
+              <Se7enxScene reducedMotion={reducedMotion} />
+              <div className="se7enx-scene-foot">
+                <span>Live</span>
+                <span>Local First</span>
+                <span>3D Twin</span>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+
+        <Reveal delay={80}>
+          <ul className="se7enx-features" role="list" aria-label="SE7ENX capabilities">
+            {FEATURES.map((f) => {
+              const Icon = f.icon;
               return (
-                <article className="principle" key={p.num} role="listitem">
-                  <span className="num" aria-hidden="true">
-                    {p.num}
-                  </span>
-                  <div>
-                    <h3>{p.title}</h3>
-                    <p>{p.text}</p>
-                  </div>
-                  <Icon aria-hidden="true" style={{ width: 22, height: 22, alignSelf: 'center', marginLeft: 'auto', color: 'rgba(255,255,255,0.55)', flex: '0 0 auto' }} />
-                </article>
+                <li key={f.label} className="se7enx-feature" role="listitem">
+                  <Icon aria-hidden="true" />
+                  <span>{f.label}</span>
+                </li>
               );
             })}
-          </div>
-        </div>
+          </ul>
+        </Reveal>
       </div>
     </section>
   );

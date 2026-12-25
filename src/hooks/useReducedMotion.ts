@@ -20,26 +20,3 @@ export function useReducedMotion(): boolean {
 
   return reduced;
 }
-
-/**
- * Basic WebGL support check.
- */
-export function useWebGL(): 'checking' | 'supported' | 'unsupported' {
-  const [state, setState] = useState<'checking' | 'supported' | 'unsupported'>('checking');
-
-  useEffect(() => {
-    let supported = false;
-    try {
-      const canvas = document.createElement('canvas');
-      supported = !!(
-        window.WebGLRenderingContext &&
-        (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-      );
-    } catch {
-      supported = false;
-    }
-    setState(supported ? 'supported' : 'unsupported');
-  }, []);
-
-  return state;
-}

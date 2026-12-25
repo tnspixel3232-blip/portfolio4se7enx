@@ -164,3 +164,67 @@ export function Network({ className, ...p }: P) {
     </svg>
   );
 }
+
+export function Play({ className, ...p }: P) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} {...p}>
+      <path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l11-6.8c.6-.4.6-1.4 0-1.8l-11-6.8c-.7-.4-1.6.1-1.6.9Z" />
+    </svg>
+  );
+}
+
+export function Pause({ className, ...p }: P) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} {...p}>
+      <rect x="6.5" y="4.5" width="4" height="15" rx="1.2" />
+      <rect x="13.5" y="4.5" width="4" height="15" rx="1.2" />
+    </svg>
+  );
+}
+
+export function Volume({ className, ...p }: P) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} {...p}>
+      <path d="M4 9.5v5h3.5l4.5 3.8V5.7L7.5 9.5H4Z" fill="currentColor" stroke="none" />
+      <path d="M15 9.2a4 4 0 0 1 0 5.6" />
+      <path d="M17.6 6.8a7.4 7.4 0 0 1 0 10.4" />
+    </svg>
+  );
+}
+
+export function VolumeMute({ className, ...p }: P) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} {...p}>
+      <path d="M4 9.5v5h3.5l4.5 3.8V5.7L7.5 9.5H4Z" fill="currentColor" stroke="none" />
+      <path d="m16 9.5 5 5M21 9.5l-5 5" />
+    </svg>
+  );
+}
+
+export function Wave({ className, ...p }: P) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" className={className} {...p}>
+      <path d="M4 12c1.4-4 3-4 4.5 0s3 4 4.5 0 3-4 4.5 0 3 4 4.5 0" />
+    </svg>
+  );
+}
+
+export function ArrowDown({ className, ...p }: P) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} {...p}>
+      <path d="M12 4v15" />
+      <path d="m5 13 7 7 7-7" />
+    </svg>
+  );
+}
+
+export function Boxes({ className, ...p }: P) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} {...p}>
+      <path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z" />
+      <path d="M12 3v8" />
+      <path d="M4 7l8 4 8-4" />
+      <path d="M12 11l0 10" opacity="0.55" />
+    </svg>
+  );
+}

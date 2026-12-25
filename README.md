@@ -1,23 +1,23 @@
 # Abdelkhalek Mammeri — IoT & Smart Building Engineer
 
-A single-page, monochrome, interactive portfolio featuring a 3D smart-hotel digital twin that
-visualizes the possibilities of **SE7ENX** — an experimental, local-first smart-building
-platform (IoT · embedded systems · industrial automation · intelligent spaces).
+A single-page, monochrome portfolio featuring a real portrait, an animated smart-home
+background, an interactive SE7ENX showcase and a calm generative ambient soundtrack.
 
 ## Stack
 
 - **React 18 + TypeScript** (Vite)
-- **Three.js / @react-three/fiber / @react-three/drei** — interactive 3D hotel
-- **Custom canvas background** — animated circuit traces, network nodes, particles, code glyphs
+- **Three.js / @react-three/fiber** — abstract SE7ENX concept scene
+- **Web Audio API** — original generative ambient soundtrack (no audio files)
+- **Canvas 2D** — animated technology/smart-home background (zero assets)
 
 ## Features
 
-- Hero with identity + CTA · minimal glass navbar (smooth scroll)
-- Interactive 3D smart hotel: orbit / zoom / click rooms · camera transitions · highlighted
-  rooms · dynamic info panel with simulated SE7ENX previews
-- SE7ENX introduction · About · Contact (email / LinkedIn / GitHub / YouTube / Facebook)
-- Responsive, keyboard-friendly (room chips, ESC, focus states), reduced-motion aware,
-  WebGL fallback, loading state
+- Hero with portrait + staggered entrance animations
+- About · SE7ENX feature showcase (3D building concept, devices, connection pulses)
+- Interactive technologies typography
+- Contact (email / LinkedIn / GitHub / YouTube / Facebook)
+- Generative ambient soundtrack — play/pause, mute, volume, remembered choice, no autoplay
+- Fully responsive · reduced-motion aware · accessible focus states
 
 ## Develop
 
@@ -33,5 +33,5 @@ npm run build    # tsc + vite build → dist/
 npm run preview
 ```
 
-> The hotel is a visual representation of the possibilities of SE7ENX — not a production
-> deploy. All 3D previews are labelled simulations.
+> SE7ENX is an experimental, local-first project — this portfolio is a visual
+> presentation, not a production deploy.
